@@ -102,5 +102,8 @@ if __name__ == "__main__":
     e, w, n = validate(a[0], final, index)
     for m in e: print("ERROR  ", m)
     for m in w: print("warning", m)
+    import collections
+    who = collections.Counter(r["coder"] for r in csv.DictReader(open(a[0], newline="", encoding="utf-8")))
     print(f"{a[0]}: {n} row(s), {len(e)} error(s), {len(w)} warning(s)" + (" [final mode]" if final else ""))
+    print("rows by coder:", dict(who), "| rows checked by a human:", who.get("human", 0), "of", n)
     sys.exit(1 if e else 0)

@@ -1,6 +1,6 @@
-"""Adjudication of the v1 pilot disagreements (Nov 24, 2026), made by Claude on the user's instruction ("use recommendations"), NOT by a human.
-Every decision has a rationale. Builds task3/coding/PILOT.adjudicated.csv (from Coder A's row, overridden field by field) and fills
-task3/coding/v1/disagreements.csv. Rules used throughout:
+"""Adjudication of the v1 pilot disagreements (Nov 24, 2026), made by the orchestrating Claude session (an LLM, NOT a human). Kept as a record; superseded by the independent adjudicator.
+Every decision has a rationale. Builds task3/coding/PILOT.adj-orchestrator.csv (from Coder A's row, overridden field by field) and writes
+task3/coding/v1/disagreements.orchestrator-adjudication.csv. Rules used throughout:
   confidence -> the lower of the two; coded_from -> the deeper read if that coder's notes say so; evidence_type -> union (max two);
   `other:` labels only if no listed family fits; abstract-only claims are not coded as spread; facts are checked against the paper text where a PDF exists."""
 import csv, os, sys
@@ -72,13 +72,13 @@ for i, row in enumerate(dis):
     row["adjudicated"] = val; row["rationale"] = why
     final[row["pid"]][row["field"]] = val
 for r in final.values():
-    r["coder"] = "adjudicated"; r["review_status"] = "pending"
+    r["coder"] = "llm-adjudicator"; r["review_status"] = "pending"
     if r["spread"] == "not studied": r["spread"] = "not reported"          # v1.1 removed the value
     vals = [x.strip() for x in r["defense_family"].split(";")]
     if len(vals) > 2: r["defense_family"] = "; ".join(vals[:2])
-    r["review_note"] = ("adjudicated by Claude on the user's instruction, not by a human; human check pending. " + (r["review_note"] if r["review_note"] != "none" else "")).strip()
-with open(base + "disagreements.csv", "w", newline="", encoding="utf-8") as f:
-    w = csv.DictWriter(f, ["pid", "field", "llm_a", "llm_b", "adjudicated", "rationale", "rule_proposal"]); w.writeheader(); w.writerows(dis)
-with open("task3/coding/PILOT.adjudicated.csv", "w", newline="", encoding="utf-8") as f:
+    r["review_note"] = ("adjudicated by the orchestrating Claude session (LLM), not by a human. " + (r["review_note"] if r["review_note"] != "none" else "")).strip()
+with open(base + "disagreements.orchestrator-adjudication.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.DictWriter(f, ["pid", "field", "llm_a", "llm_b", "adjudicated", "rationale"], extrasaction="ignore"); w.writeheader(); w.writerows(dis)
+with open("task3/coding/PILOT.adj-orchestrator.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, S.COLUMNS); w.writeheader(); w.writerows([final[p] for p in A])
-print("wrote task3/coding/PILOT.adjudicated.csv,", len(final), "rows")
+print("wrote task3/coding/PILOT.adj-orchestrator.csv,", len(final), "rows")

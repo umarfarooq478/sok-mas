@@ -14,7 +14,7 @@ VERSION = "v1 (frozen Nov 24, 2026, after the v0 and v1 pilot runs and the pilot
 ID_COLS = ["pid", "coder"]
 TAIL_COLS = ["review_status", "review_note"]
 
-CODERS = ["llm-a", "llm-b", "adjudicated", "human"]
+CODERS = ["llm-a", "llm-b", "llm-adjudicator", "llm-auditor", "human"]   # `human` is reserved for rows a person actually coded or checked
 REVIEW_STATUS = ["pending", "accepted", "corrected", "flagged"]
 
 # fields whose substantive values need a tagged passage in evidence_note ("<field>: ...")

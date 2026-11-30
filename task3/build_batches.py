@@ -1,5 +1,5 @@
 """Task 3 planning: stable paper ids, themes, pilot set, batches of 20, human-audit sample. Deterministic (seeded).
-human_audit = Y marks the random 20% of each batch (and the whole pilot) that the human checks regardless of whether the two LLM passes agree."""
+audit_sample = Y marks the random 20% of each batch (and the whole pilot) that the auditor checks regardless of whether the two coders agree."""
 import csv, json, os, random, re, collections
 rows = [r for r in csv.DictReader(open("../02_corpus.csv")) if r["status"] in ("include", "maybe")]
 ab = json.load(open("abstracts.json"))
@@ -45,16 +45,16 @@ for i, r in enumerate(order): r["batch"] = f"B{i // 20 + 1:02d}"
 for i, r in enumerate(may): r["batch"] = f"M{i // 20 + 1}"
 # human-audit sample: whole pilot, then 20% of each batch (seeded)
 random.seed(3)
-for r in rows: r["human_audit"] = ""
-for r in pilot: r["human_audit"] = "Y"
+for r in rows: r["audit_sample"] = ""
+for r in pilot: r["audit_sample"] = "Y"
 for b in sorted({r["batch"] for r in order}):
     mem = [r for r in order if r["batch"] == b]
-    for r in random.sample(mem, max(1, round(len(mem) * 0.2))): r["human_audit"] = "Y"
+    for r in random.sample(mem, max(1, round(len(mem) * 0.2))): r["audit_sample"] = "Y"
 allr = pilot + order + may
 for r in allr:
     r["pdf"] = f"task2/papers/{r['arxiv']}.pdf" if r["arxiv"] and os.path.exists(f"../task2/papers/{r['arxiv']}.pdf") else ""
     r["has_abstract"] = "Y" if r["abstract"] else "N"
-cols = ["pid", "batch", "theme", "human_audit", "status", "title", "year", "tier", "venue", "citations_openalex", "arxiv", "doi", "pdf", "has_abstract", "grey"]
+cols = ["pid", "batch", "theme", "audit_sample", "status", "title", "year", "tier", "venue", "citations_openalex", "arxiv", "doi", "pdf", "has_abstract", "grey"]
 with open("paper_index.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, cols, extrasaction="ignore"); w.writeheader(); w.writerows(allr)
 for b in sorted({r["batch"] for r in allr}):
@@ -62,9 +62,9 @@ for b in sorted({r["batch"] for r in allr}):
     with open(f"batches/{b}.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, cols, extrasaction="ignore"); w.writeheader(); w.writerows(mem)
     with open(f"batches/{b}.md", "w", encoding="utf-8") as f:
-        f.write(f"# Batch {b}: {len(mem)} papers\n\n`human_audit = Y` marks the random 20% audit sample the human checks whether or not the two LLM passes agree. The human also checks every paper where the two passes disagree.\n\n| pid | audit | theme | year | tier | title |\n|---|---|---|---|---|---|\n")
-        for r in mem: f.write(f"| {r['pid']} | {r['human_audit']} | {r['theme'][:2]} | {r['year']} | {r['tier']} | {r['title'].replace('|','/')} |\n")
+        f.write(f"# Batch {b}: {len(mem)} papers\n\n`audit_sample = Y` marks the random 20% audit sample that the auditor checks whether or not the two coders agree. The adjudicator also decides every paper where the two coders disagree.\n\n| pid | audit | theme | year | tier | title |\n|---|---|---|---|---|---|\n")
+        for r in mem: f.write(f"| {r['pid']} | {r['audit_sample']} | {r['theme'][:2]} | {r['year']} | {r['tier']} | {r['title'].replace('|','/')} |\n")
 print(collections.Counter(r["batch"] for r in allr))
 print(collections.Counter(r["theme"] for r in inc))
-print("human-audit:", sum(r["human_audit"] == "Y" for r in allr), "no pdf:", sum(not r["pdf"] for r in allr), "no abstract:", sum(r["has_abstract"] == "N" for r in allr))
+print("human-audit:", sum(r["audit_sample"] == "Y" for r in allr), "no pdf:", sum(not r["pdf"] for r in allr), "no abstract:", sum(r["has_abstract"] == "N" for r in allr))
 print("pilot themes:", collections.Counter(r["theme"][:2] for r in pilot))
