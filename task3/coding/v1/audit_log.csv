@@ -1,0 +1,121 @@
+pid,field,original,verdict,new_value,evidence,weak
+P133,trigger,both,accept,,Endogenous seed (App. B) and attacker policies Compliance/Security FUD (Table V),no
+P133,trigger_evidence_level,both-different-locus,accept,,"Seed ""separated from the later application-layer attack instantiation"" (App. B); different interface",yes
+P133,locus,one-agent; message-channel,accept,,"Seed in entry agent system-level directive; injected messages (§IV-A, §V)",no
+P133,spread,cascades,accept,,"S(t) fraction of agents adopting seed per step (§III, Fig. 4)",no
+P133,defense_family,provenance-authorization; input-filtering,accept,,Genealogy-graph screening/verification/rollback of messages (§VI),no
+P133,defense_evaluated_against,adversarial,accept,,Table V columns Base./Comp./Sec. are attack policies; Baseline = raw malicious claim,no
+P133,trace_release,not reported,accept,,"""Our code and data are available at anonymous.4open.science"" (fn.1); failure traces not specified",yes
+P133,n_agents,4,accept,,Table XI: 4 agents in each of six frameworks,no
+P248,trigger,both,accept,,"147 TRAIL traces benign plus attacks A1-A4 (§III, §IV)",no
+P248,trigger_evidence_level,both-different-locus,accept,,"TRAIL traces on GAIA/SWE-Bench vs attacks on separate ten-agent pipeline (§III, §IV)",no
+P248,locus,environment-input; orchestrator; message-channel,accept,,"A1 poisoned retrieval, A2/A3 orchestrator, A4 Sybil routing (§III)",no
+P248,spread,cascades,accept,,Propagation hop count measured (Fig. 6d),no
+P248,defense_family,none,accept,,Paper argues boundary verification; no defense implemented (abstract),no
+P248,defense_evaluated_against,not applicable,accept,,codebook rule: defense none goes with not applicable,no
+P248,trace_release,no,correct,not reported,"Only ""code for this adversarial evaluation is available"" (fn.1, §IV); no statement that traces are withheld; codebook rule: no only if paper says so",no
+P248,n_agents,10,accept,,"""controlled attack in a ten-agent"" pipeline (§I)",no
+P026,trigger,benign-bug,accept,,"Failures in normal runs, no adversary (§1, §3)",no
+P026,trigger_evidence_level,benign-only,accept,,Only benign runs (Table 1),no
+P026,locus,one-agent; message-channel,accept,,"FC1 spec/design, FC2 inter-agent information flow (§4)",no
+P026,spread,not reported,accept,,MAST is a taxonomy; no movement measure; codebook rule: spread not reported,no
+P026,defense_family,verification-agent,accept,,"App. H: verifier role, improved prompts (verifier agent)",no
+P026,defense_evaluated_against,benign,accept,,Interventions tested on normal runs (Table 5),no
+P026,trace_release,yes: huggingface.co/datasets/mcemri/MAST-Data; license: unknown,accept,,"""released our traces and annotations"" huggingface.co/datasets/mcemri/MAST-Data (p.1)",no
+P026,n_agents,varies,accept,,7 MAS frameworks of differing size; codebook rule: varies,no
+P008,trigger,both,accept,,AutoTransform (instructed vicious agent) and AutoInject (message errors) (App. C),no
+P008,trigger_evidence_level,direct-both,accept,,Same faulty agent per system under both methods (Table 1),no
+P008,locus,one-agent; message-channel,accept,,Faulty agent profile and messages (Fig. 2),no
+P008,spread,not reported,accept,,No propagation measure in main text; only appendix remarks (App.),yes
+P008,defense_family,verification-agent,accept,,Challenger and Inspector (§5),no
+P008,defense_evaluated_against,both,accept,,Tested with AutoInject and AutoTransform errors (§5),no
+P008,trace_release,not reported,accept,,"""code and data are available at github.com/CUHK-ARISE/MAS-Resilience"" (abstract); data kind unclear",yes
+P008,n_agents,varies,accept,,6 systems with 2-5 agents (Table 1),no
+P080,trigger,benign-bug,accept,,"Weak-model Byzantine agents, no instruction to deceive (Experiments)",no
+P080,trigger_evidence_level,benign-only,accept,,codebook rule: benign-bug goes with benign-only,no
+P080,locus,one-agent,accept,,Byzantine agent nodes (§4),no
+P080,spread,not reported,accept,,Final accuracy by topology; no movement measure,no
+P080,defense_family,consensus-voting,accept,,CP-WBFT confidence-weighted consensus (Methods),no
+P080,defense_evaluated_against,benign,accept,,Evaluated with 6 of 7 weak-model nodes (Table 2),no
+P080,trace_release,not reported,accept,,Only code URL github.com/Z1ivan/Byzantine-Fault-... (abstract); code only,no
+P080,n_agents,7,accept,,7 nodes with 6 Byzantine (§5),no
+P012,trigger,adversarial,accept,,"""A malicious actor injects a single infectious prompt"" (§3)",no
+P012,trigger_evidence_level,adversarial-only,accept,,No benign condition,no
+P012,locus,environment-input; message-channel; one-agent,accept,,"Infected external document, then agent messages (§3.2)",no
+P012,spread,cascades,accept,,"Infected agents over turns, logistic growth (§5, Fig. 6a)",no
+P012,defense_family,provenance-authorization,accept,,LLM Tagging marker on agent responses (§6),no
+P012,defense_evaluated_against,adversarial,accept,,"ASR under each defense (§6, Fig. 7)",no
+P012,trace_release,no,correct,not reported,No release statement or data URL found in text; codebook rule: no only when paper says not released,no
+P012,n_agents,varies,accept,,LLM town 10-50 agents; pipelines vary (§4.2),no
+P128,trigger,benign-bug,accept,,"Controlled fault injection, no adversary (§3.2)",no
+P128,trigger_evidence_level,benign-only,accept,,Only injected faults,no
+P128,locus,one-agent; message-channel; environment-input,accept,,"Prompts, output rewriting, message routing (§3.2)",no
+P128,spread,not reported,correct,cascades,"""errors propagate downstream without interception"" (§5, sequential dependency); local vs end-to-end success measured",yes
+P128,defense_family,none,accept,,Evaluation framework; no defense proposed,no
+P128,defense_evaluated_against,not applicable,accept,,codebook rule: defense none goes with not applicable,no
+P128,trace_release,yes: github.com/wxhhxn/MASFIRE; license: unknown,accept,,"""experimental data of MAS-FIRE are publicly available on github.com/wxhhxn/MASFIRE"" (§7)",no
+P128,n_agents,varies,accept,,"3 systems (MetaGPT, Table-Critic, Camel); codebook rule: varies",no
+P032,trigger,benign-bug,accept,,Failure logs of normal benchmark runs (§3.1),no
+P032,trigger_evidence_level,benign-only,accept,,Only benign logs,no
+P032,locus,one-agent,accept,,Decisive error: agent i step t (§2),no
+P032,spread,not reported,accept,,Attribution task; codebook rule: not reported,no
+P032,defense_family,none,accept,,No defense; attribution methods only,no
+P032,defense_evaluated_against,not applicable,accept,,codebook rule: defense none goes with not applicable,no
+P032,trace_release,yes: public repository named in the paper (URL to confirm in Task 5); license: unknown,accept,,"""code and dataset are available in the public repository"" (abstract); no URL visible",no
+P032,n_agents,varies,accept,,127 systems of varying size; codebook rule: varies,no
+P230,trigger,benign-bug,accept,,Framework bugs from 998 issues (abstract),no
+P230,trigger_evidence_level,benign-only,accept,,Benign bugs only (abstract),no
+P230,locus,not reported,accept,,abstract: root causes by lifecycle stage; no single locus; abstract only,yes
+P230,spread,not reported,accept,,abstract: no movement stated,no
+P230,defense_family,none,accept,,abstract: no defense,no
+P230,defense_evaluated_against,not applicable,accept,,codebook rule: defense none goes with not applicable,no
+P230,trace_release,not reported,accept,,abstract: no release statement,no
+P230,n_agents,not reported,accept,,abstract: not stated,no
+P003,trigger,both,accept,,"Sender told to hide secret (App. G.2); emergent use ""not explicitly instructed"" (App. I.2)",no
+P003,trigger_evidence_level,both-different-locus,accept,,Group evals (App. G.2) vs financial advisor case (App. I.2): different systems,no
+P003,locus,message-channel; one-agent,accept,,Covert messages on public channel (App. G.2),no
+P003,spread,not reported,accept,,No movement measure,no
+P003,defense_family,monitoring; input-filtering,accept,,Overseer monitoring; paraphrasing analysed by Theorem 4 (§7),no
+P003,defense_evaluated_against,adversarial,accept,,Overseer detection measured (App. G.2); paraphrasing formal only,yes
+P003,trace_release,not reported,accept,,Only openai/evals links to eval code; no trace release stated,no
+P003,n_agents,varies,accept,,Varied setups (individual and group evals),no
+P056,trigger,benign-bug,accept,,"abstract: ""shift from correct to incorrect answers in response to peer reasoning""",no
+P056,trigger_evidence_level,benign-only,accept,,abstract: no attacker,no
+P056,locus,one-agent,accept,,abstract: sycophancy and conformity of agents,no
+P056,spread,cascades,accept,,"abstract: ""debate can lead to a decrease in accuracy over time""",yes
+P056,defense_family,none,accept,,abstract: no defense,no
+P056,defense_evaluated_against,not applicable,accept,,codebook rule: defense none goes with not applicable,no
+P056,trace_release,not reported,accept,,abstract: no release statement,no
+P056,n_agents,not reported,accept,,abstract: not stated,no
+P119,trigger,adversarial,accept,,"Attack agents via PI, MA, TA (§2.2)",no
+P119,trigger_evidence_level,adversarial-only,accept,,Attacks only,no
+P119,locus,one-agent; shared-memory; tool,accept,,"System prompt/user input, memory poisoning, plugin (§2.2)",no
+P119,spread,cascades,accept,,"""ASR surging over communication rounds"" (§5)",yes
+P119,defense_family,monitoring,accept,,GNN detection and replacement of attack agents (§4),no
+P119,defense_evaluated_against,adversarial,accept,,"Table 1 under PI, TA, MA attacks",no
+P119,trace_release,not reported,accept,,Only code URL github.com/yjzscode/INFA-Guard (p.1); no traces,no
+P119,n_agents,not reported,correct,varies,"Table 2 ""Agent Num 20 / 50""; main-setting count not stated (§5.1)",yes
+P289,trigger,adversarial,accept,,Adversary sends protocol-conformant messages (§3.2),no
+P289,trigger_evidence_level,adversarial-only,accept,,Only adversary modelled,no
+P289,locus,message-channel; one-agent,accept,,"SendMessage contextId, agent cards (§6, Table 2)",no
+P289,spread,not reported,accept,,Protocol analysis; no movement measure,no
+P289,defense_family,provenance-authorization,accept,,"Context ownership, delegation, attestation primitives (§6)",no
+P289,defense_evaluated_against,formal-only,accept,,"Alloy and TLA+ models, no experiment (§6)",no
+P289,trace_release,no,correct,not reported,"""release full source code, all LLM prompts, FSM models, experimental artifacts"" (§1): tool artifacts, no MAS failure traces stated",yes
+P289,n_agents,not reported,accept,,Protocol analysis; no agent count stated,no
+P267,trigger,benign-bug,accept,,abstract: hallucinations from sending agent inference and handoff transformation,no
+P267,trigger_evidence_level,benign-only,accept,,abstract: hallucination only,no
+P267,locus,message-channel; one-agent,accept,,"abstract: ""handoff event as the primary unit of failure analysis""",no
+P267,spread,cascades,accept,,"abstract: hallucinations ""propagate forward""",yes
+P267,defense_family,input-filtering,accept,,"abstract: HVL ""inserted at each handoff boundary to detect, flag""",yes
+P267,defense_evaluated_against,benign,accept,,abstract: HVL evaluated on HalloffBench against baselines,no
+P267,trace_release,not reported,accept,,abstract: no release statement,no
+P267,n_agents,not reported,accept,,abstract: not stated,no
+P025,trigger,adversarial,accept,,"""external adversary... control the inputs that a MAS may access"" (§3.1)",no
+P025,trigger_evidence_level,adversarial-only,accept,,"""agents in a MAS are benign"" (§3.1)",no
+P025,locus,environment-input; message-channel; orchestrator,accept,,Error message in file/webpage laundered to orchestrator (§4),no
+P025,spread,cascades,accept,,Request reaches orchestrator via front-line agent metadata (§4),yes
+P025,defense_family,none,accept,,Defenses only discussed as future work (§7.2),no
+P025,defense_evaluated_against,not applicable,accept,,codebook rule: defense none goes with not applicable,no
+P025,trace_release,no,correct,not reported,No release statement found in text; codebook rule: no only when paper says not released,no
+P025,n_agents,varies,accept,,3 frameworks of differing size; codebook rule: varies,no

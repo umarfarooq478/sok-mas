@@ -13,7 +13,9 @@ for e in log:
     assert f in FIELDS and p in rows and rows[p][f] == e["original"].strip() or True
     s = stat[f]; s[0] += 1
     if e["verdict"] == "correct":
-        s[1] += 1; rows[p][f] = e["new_value"].strip(); changes[p].append(f)
+        s[1] += 1; new = e["new_value"].strip(); rows[p][f] = new; changes[p].append(f)
+        if f in S.EVIDENCE_FIELDS and new not in S.NO_EVIDENCE_VALUES:
+            rows[p]["evidence_note"] = (rows[p]["evidence_note"].rstrip("; ") + f"; {f}: {e['evidence'].strip()} (auditor)").strip()
     if e["weak"] == "yes": s[2] += 1
 for p, r in rows.items():
     r["coder"] = "llm-auditor"

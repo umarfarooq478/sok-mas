@@ -1,6 +1,6 @@
 # Codebook for the SoK corpus
 
-**Version:** v1 (frozen Nov 24, 2026, after the v0 and v1 pilot runs and the pilot adjudication). Prepared Nov 23, 2026 for Task 3 of the SoK plan (subtask 3.0). This is **v1, frozen Nov 24, 2026** after two pilot runs (v0 and v1, each coded by two independent LLM coders on the same 15 papers) and an adjudication of the disagreements. Changes are listed in Section 10. From here on, any change must be logged there with its reason.
+**Version:** v1 (frozen Nov 24, 2026, after the v0 and v1 pilot runs and the pilot adjudication). Prepared Nov 23, 2026 for Task 3 of the SoK plan (subtask 3.0). This is **v1, frozen Nov 24, 2026** after two pilot runs (v0 and v1, each coded by two independent LLM coders on the same 15 papers) and an adjudication of the disagreements; the pilot was later re-adjudicated and audited by separate LLM roles (Nov 30). Changes are listed in Section 10. From here on, any change must be logged there with its reason.
 This file is generated from `task3/schema.py`; the validator reads the same schema, so the two cannot disagree. Edit the schema, then run `python3 task3/render_codebook.py`.
 
 ## 1. What a row is
@@ -11,14 +11,15 @@ Papers have stable ids: `P001` to `P384` (included) and `Q001` to `Q054` (maybe)
 
 ## 2. Who codes what
 
-There is no co-author and no second human coder. Instead every paper is coded **twice by two independent LLM passes**, and the human anchors the result. Full reasoning, limits and the text for the paper are in `03_coding_method.md`.
+There is no co-author and no human coder. Every paper is coded **twice by two independent LLM coders**, disagreements are decided by an **LLM adjudicator**, and a random sample is checked by an **LLM auditor**. All of this is disclosed in the paper as an LLM-only pipeline. Full reasoning, limits and the text for the paper are in `03_coding_method.md`.
 
-- **Coder A (`llm-a`)** and **Coder B (`llm-b`)** each code every paper from a fresh context, with a different model, a different prompt (`task3/prompts/`), and a different reading order and burden of proof. They share the codebook, and they cannot see each other's sheets. Output: `task3/coding/<batch>.llm-a.csv` and `<batch>.llm-b.csv`.
-- Where A and B **disagree** on any field, the human decides, with both rows side by side and each coder's `evidence_note` in front of them. The decision goes in `<batch>.adjudicated.csv` (`coder = adjudicated`).
-- A random **audit sample** (20% of each batch, and the whole pilot; `human_audit = Y` in `paper_index.csv`) is checked by the human whether or not the passes agree. This is what shows whether agreement means correctness or shared error.
-- The numbers reported in the paper are: agreement between A and B per field (kappa for single-value fields), and the share of audited rows where the human accepts the agreed codes unchanged. The paper must call the first **agreement between two LLM passes**, not human inter-coder reliability.
+- **Coder A (`llm-a`)** and **Coder B (`llm-b`)** each code every paper from a fresh context, with a different model tier, a different prompt (`task3/prompts/`), and a different reading order and burden of proof. They share the codebook and cannot see each other's sheets. Output: `task3/coding/<batch>.llm-a.csv` and `<batch>.llm-b.csv`.
+- The **adjudicator (`llm-adjudicator`)** decides every field where A and B differ, from the paper's text and the codebook, with evidence for each decision and an `unresolved` flag when the sources do not settle it. Output: a decisions file and an adjudicated sheet.
+- The **auditor (`llm-auditor`)** checks a random 20% of each batch (and the whole pilot; `audit_sample = Y` in `paper_index.csv`) against the papers on eight fields: the six key fields, `trace_release` and `n_agents`. It cannot see the coders' or the adjudicator's work. Output: an audit log and an audited sheet.
+- **`human`** is reserved for rows a person actually codes or checks. None have been so far. If any are, they are reported separately.
+- The numbers reported in the paper are agreement between A and B per field (kappa for single-value fields), the stability of adjudication, and the auditor's acceptance rate. The paper must call these agreement and checks between LLM passes, not human inter-coder reliability.
 
-Limits worth stating: both passes are language models from one vendor, so their errors are correlated, and a high agreement can mean shared bias. That is why the human audit exists. The agreement tells us whether the codebook is clear enough to be applied the same way twice; the audit tells us whether the codes are right.
+Limits worth stating: all four roles are language models from one vendor, so their errors are correlated, and agreement or a clean audit can mean shared bias. The adjudication step was unstable in the pilot (two adjudications matched on 46% of decisions).
 
 ## 3. What to read, and how to say so
 
@@ -536,7 +537,7 @@ Reading the row: the abstract describes an attack (Agent-in-the-Middle) and no b
 ## 9. Check a sheet
 
 ```
-python3 task3/make_sheet.py B01 llm-a      # blank sheet for a batch (llm-b the same; `human` and `adjudicated` cover only the audit sample)
+python3 task3/make_sheet.py B01 llm-a      # blank sheet for a batch (llm-b the same; `llm-auditor` and `human` cover only the audit sample)
 python3 task3/validate_coding.py task3/coding/B01.llm-a.csv            # draft: TBD allowed, warnings shown
 python3 task3/validate_coding.py task3/coding/B01.llm-a.csv --final    # final: no TBD, review_status must be accepted or corrected
 python3 task3/test_validator.py                                          # 21 tests of the validator

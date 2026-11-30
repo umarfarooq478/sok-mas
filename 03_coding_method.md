@@ -1,105 +1,110 @@
 # How the papers are coded, and how to report it
 
-Nov 23, 2026. Answers the question: *there is no co-author, so can two LLM passes replace the second coder, and can we say so honestly in the paper?*
+Rewritten Nov 30, 2026. It records what was actually done, which is **an all-LLM coding pipeline with no human coder, adjudicator or auditor**, and how to say so in the paper.
 
 ## 1. Short answer
 
-**Yes, with conditions.** Two independent LLM passes plus a human anchor is a defensible method, and it can be reported honestly. It cannot be reported as "two coders, kappa 0.8", because that wording claims something the method does not deliver. What it delivers is:
+There is no co-author, and on Nov 30 you asked for the human steps (adjudication and audit) to be run with a different prompt instead of by a person, with the paper disclosing it. That is what was done, and it can be reported honestly **as an LLM pipeline**. It cannot be reported as "a human adjudicated and audited", because no human did. The records say so: rows are labeled `llm-a`, `llm-b`, `llm-adjudicator` and `llm-auditor`, the label `human` is reserved for rows a person actually codes or checks, and the validator prints how many rows a human checked (0 so far).
 
-1. A measure of whether the **codebook can be applied the same way twice** (agreement between two LLM passes).
-2. A measure of whether **agreement means correctness** (how often you accept the agreed codes when you audit them).
-3. A human decision on **every disagreement**.
+What the pipeline measures:
 
-The conditions that make it honest are in Section 4. The main one: do not present LLM-LLM agreement as human inter-coder reliability.
+1. Whether the codebook can be applied the same way twice (agreement between two LLM coders).
+2. Whether a separate LLM adjudicator and a separate LLM auditor, each with its own prompt and reading of the paper, find mistakes in the result.
+
+What it does not give: independent evidence that the codes are right. All four roles are language models from one vendor, so shared errors are possible, and the pilot shows the adjudication step itself is unstable (Section 8).
 
 ## 2. The design
 
-| Step | Who | What |
-|---|---|---|
-| Pass A (`llm-a`) | LLM, Opus tier, prompt A | Codes every paper. Careful research-assistant framing: reads the abstract first, then the PDF to confirm and add detail. |
-| Pass B (`llm-b`) | LLM, Sonnet tier, prompt B | Codes every paper. Skeptical-auditor framing: reads the evaluation first, then the abstract; treats abstract claims as unsupported until the experiments back them; picks the narrower code when unsure. |
-| Independence | | Fresh context for each pass; the two cannot see each other's sheets; same frozen codebook; different model, prompt, reading order and burden of proof. |
-| Compare | script (`task3/agreement.py`) | Per-field agreement, Cohen's kappa for single-value fields, set agreement for multi-value fields, and a list of every disagreement. |
-| Adjudicate | **you** | Decide every field where A and B differ, with both rows and both `evidence_note`s in front of you. Result: `<batch>.adjudicated.csv`. |
-| Audit | **you** | A random 20% of each batch (`human_audit = Y`; fixed seed, listed in `task3/paper_index.csv`), checked whether or not A and B agreed. Result: the audit acceptance rate. |
-| Final label | | Adjudicated value where the passes disagreed; the agreed value elsewhere, corrected where the audit found an error. |
+| Step | Role label | Model tier | Prompt | What it does |
+|---|---|---|---|---|
+| Code, pass A | `llm-a` | Opus | `task3/prompts/coder_a.md` (+ `coder_common.md`) | Codes every paper. Careful research-assistant framing: abstract first, then the PDF to confirm and add detail. |
+| Code, pass B | `llm-b` | Sonnet | `task3/prompts/coder_b.md` (+ `coder_common.md`) | Codes every paper. Skeptical-auditor framing: evaluation first, abstract second; requires support in the experiments for the key fields; takes the narrower code when unsure. |
+| Compare | script | | `task3/agreement.py` | Per-field agreement, Cohen's kappa for single-value fields, first-value and set agreement for multi-value fields, and the list of disagreements. |
+| Adjudicate | `llm-adjudicator` | Opus | `task3/prompts/adjudicator.md` | Sees both rows, both coders' notes and the paper; decides each disagreement by the codebook and the paper's text, with a quote or rule as evidence; marks a decision `unresolved` if the sources do not settle it. |
+| Audit | `llm-auditor` | Sonnet | `task3/prompts/auditor.md` | Checks eight fields (the six key fields, `trace_release`, `n_agents`) of the adjudicated rows in the audit sample (20% of each batch, plus the whole pilot) against the paper, without seeing the coders' sheets. Verdict per field: accept or correct, with evidence. |
+| Human check | `human` | | | **Optional and not yet done.** If you personally check rows, they are recorded with `coder = human` and reported separately. |
 
-The two models are different tiers of the same vendor. A first attempt to use a third model for Pass B failed because that model required usage credits, so Sonnet was used. The prompts are in `task3/prompts/` and are used verbatim. Prompts are frozen after the pilot, together with the codebook (v1), and every later change is logged.
+Independence is by fresh context, different prompt and different model tier. The coders cannot see each other's sheets, and the auditor cannot see the coders' or the adjudicator's reasoning. The adjudicator sees both coders, by design. The codebook is shared and frozen (v1). Prompts are frozen with it.
 
-### Stopping rule (proposed; confirm before the batches start)
+### Stopping rule (proposed)
 
-If, in a batch, you accept fewer than **90%** of the audited agreed rows on any of the six key fields (`trigger`, `trigger_evidence_level`, `locus`, `spread`, `defense_family`, `defense_evaluated_against`), you review **every** agreed row for that field in that batch, and the codebook entry for it is reopened. A high agreement between the passes does not by itself release a field from human review.
+If the auditor corrects more than 10% of audited rows on any key field in a batch, the auditor checks every row for that field in that batch, and the codebook entry is reopened. The pilot's corrections were 1 of 90 on the six key fields (Section 8), so no rule would have fired.
 
 ## 3. What you can and cannot claim
 
 **Can claim:**
-- The corpus was coded twice by independent LLM passes (different models and prompts), against a fixed codebook, and the agreement per field is X.
-- A human adjudicated every disagreement and audited a random 20% of the rest, and accepted Y% of audited agreed codes unchanged.
-- The codebook, prompts, both sheets and the adjudication log are released.
+- Each paper was coded twice by independent LLM coders (different models and prompts) against a fixed codebook; agreement per field is X.
+- A separate LLM adjudicator decided every disagreement against the paper text, and a separate LLM auditor checked a random 20% of the adjudicated rows (and all pilot rows) against the papers and corrected Y% of the audited checks.
+- The codebook, prompts, all sheets, the adjudication decisions with evidence and the audit log are released.
 
 **Cannot claim:**
+- That a human coded, adjudicated or audited any row (unless a person actually does, in which case state exactly how many).
 - "Inter-coder reliability" or "inter-rater reliability" without saying the raters are LLMs.
-- That a kappa of 0.7 or higher (the threshold from the human-coding literature) validates the codes. Here it only says the codebook gives stable results across two LLM passes.
-- That the human reviewed every row, if you only reviewed disagreements and the audit sample.
-- Independence in the full sense. See the limits below.
+- That a kappa of 0.7 or higher, the threshold from the human-coding literature, validates the codes.
+- Independence in the full sense (see Section 5).
 
 ## 4. Conditions for honest reporting
 
-1. **Call it what it is.** Say "agreement between two LLM coding passes". Give model ids, prompt versions and dates. (Exact model ids still need recording from the run log; the sub-agent aliases are not enough for a paper.)
-2. **State the limits of independence.** Both passes are language models from one vendor. They share training data, so their errors are correlated, and agreement can reflect shared bias. The human audit is the control for this, so report it with its sample size and an interval.
-3. **Use the human where the risk is.** Adjudicate all disagreements, and audit agreed rows at random. Report how many agreed rows you changed.
-4. **Fix the method before coding and log changes.** Prompts and codebook are frozen after the pilot; later edits are logged with the reason. No tuning prompts on the corpus to raise the agreement.
-5. **Release everything.** Codebook, both prompts, both sheets, the disagreement list and your adjudications, in the anonymized repository for review.
-6. **Disclose in the paper's methods and, if required, in an AI-use statement.** I have **not** checked the USENIX Security '27 CFP or its policy on generative-AI use, so this must be read in Task 9 (the plan already has "reread the CFP" there). Do not assume a rule either way.
-7. **Do not let the LLM judge be the only evidence for a key finding.** Task 6 findings that rest on a handful of papers should be checked against the source papers by you.
+1. **Say it is an LLM pipeline, everywhere.** Methods, limitations and any AI-use statement. Give model ids, prompt versions and dates. (Exact model ids still need recording from the run logs; the aliases used here, Opus and Sonnet, are not enough for a paper.)
+2. **State the limits of independence.** All four roles are language models from one vendor. They share training data and can share errors. Agreement and a clean audit are not proof of correctness.
+3. **Report the instability of the adjudication step** (Section 8). It is the weakest link and reviewers will find it.
+4. **Fix the method before coding and log changes.** Prompts and codebook are frozen at v1; every later change is logged with its reason. No tuning prompts on the corpus to raise agreement.
+5. **Release everything.** Codebook, prompts, every sheet including superseded ones, the disagreement and decision logs, the audit log, in the anonymized repository.
+6. **Check the venue's rules.** I have **not** checked the USENIX Security '27 CFP or its policy on generative-AI use. It must be read in Task 9 (the plan already has "reread the CFP"). Do not assume a rule either way.
+7. **Do not let this pipeline be the only evidence for a headline finding.** Task 6 findings that rest on a handful of papers should be checked against the source papers by a person.
+8. **Disclose on the record that this was a choice made for lack of a co-author**, as you intend. A sentence is drafted below.
+
+If you can check even a small sample yourself (for example the six key fields of 30 random rows), do it, record it as `human`, and report it. It is the single most useful addition to this pipeline.
 
 ## 5. Limits (say these in the paper)
 
-- Same vendor, correlated errors. A different vendor's model for Pass B would reduce this; it is not available in this setup. If you can get one (or one human coder for even 30 papers), it would strengthen the claim noticeably, and it is optional.
-- The coders read abstracts for the 231 papers that have no PDF, so for those rows the data is only as good as the abstract. `coded_from` records this per row.
-- The codebook was written by an LLM with you, and then applied by LLMs. Neither coder is a naive reader of it.
-- The pilot has 15 papers. Agreement from a sample that small is a pointer to ambiguous fields, not an estimate.
-- The audit sample is 20% of each batch. A rare error type can still slip through.
-- Some reviewers will be skeptical of LLM coding. The audit numbers and the released materials are the answer to that.
+- Same vendor, correlated errors. A model from another vendor for one role would reduce this; it was not available in this setup (the first attempt at a third model failed for lack of usage credits).
+- The coders, adjudicator and auditor read abstracts only for the 231 papers with no PDF. `coded_from` records this per row.
+- The codebook was written by an LLM with you, then applied by LLMs. None of the roles is a naive reader of it.
+- The pilot has 15 papers. Agreement and acceptance rates from a sample that small are pointers, not estimates.
+- The audit sample is 20% of each batch. A rare error type can slip through. The auditor's `weak` flags (accepts it could not firmly support) are reported with the acceptance rate.
+- Some reviewers will be skeptical of an LLM-only pipeline. The released logs and the instability result are the honest answer to that.
 
 ## 6. What to report (checklist for the paper)
 
-- The two models (exact ids), prompt versions, run dates, and any settings known.
-- Per-field agreement and kappa between pass A and pass B; the four fields that matter most for RQ2 and RQ3 reported separately.
-- Number and share of rows with at least one disagreement; the fields where disagreements concentrate; how they were resolved.
-- Audit sample size, acceptance rate per key field, and how many corrections.
-- The 15-paper pilot, what it changed in the codebook, and the frozen version.
+- The models (exact ids), prompt versions, run dates, and any settings known.
+- Per-field agreement and kappa between coders A and B; the fields that carry RQ2 and RQ3 reported separately.
+- Number and share of rows with at least one disagreement; where disagreements concentrate.
+- How many decisions the adjudicator marked `unresolved`, and how stable adjudication is.
+- Audit sample size, acceptance rate per audited field, the number of `weak` accepts, and the corrections.
+- The pilot, what it changed in the codebook, and the frozen version.
 - Share of rows coded from the abstract only.
+- How many rows a person checked (0 if none).
 
 ## 7. Draft text for the methods section (placeholders to fill)
 
-> **Coding procedure.** We coded each of the *N* papers against a fixed codebook of 21 fields (Appendix X). Because the study had a single human author, we used two independent LLM coding passes instead of a second human coder. Pass A used [model A id] with a research-assistant prompt; pass B used [model B id] with a skeptical-auditor prompt that required support in the experiments for the trigger and defense fields. Each pass ran in a fresh context, could not see the other's output, and read the same frozen codebook (v1, frozen after a 15-paper pilot). Prompts, sheets and the codebook are in the artifact [anonymized link]. Agreement between the two passes was κ = [..] on average over single-valued fields (range [..]–[..]); for the four fields that carry RQ2 and RQ3 (trigger, trigger-evidence level, defense family, defense evaluated against) it was [..]. The first author resolved all [..] disagreements and audited a random [20]% sample of the remaining rows, accepting [..]% of the audited codes unchanged. We report this as agreement between two LLM passes, not as human inter-coder reliability: both passes come from one model vendor, so their errors may be correlated, and the human audit is our check on that.
+> **Coding procedure.** We coded each of the *N* papers against a fixed codebook of 22 fields (Appendix X). As the study had a single author and no second coder, **no human coded, adjudicated or audited the sheets**; we used an LLM-only pipeline and report it as such. Two independent coding passes used [model A id] with a research-assistant prompt and [model B id] with a skeptical-auditor prompt that required experimental support for the trigger and defense fields. A separate adjudicator ([model id], its own prompt) decided every disagreement against the paper text and marked decisions it could not settle as unresolved. A separate auditor ([model id], its own prompt) checked a random [20]% of the adjudicated rows against the papers on eight fields. All passes ran in fresh contexts, used the same frozen codebook (v1, frozen after a 15-paper pilot), and are released with their prompts [anonymized link]. Agreement between the two coding passes was κ = [..] on average over single-valued fields (range [..]–[..]); for the fields that carry RQ2 and RQ3 it was [..]. The auditor corrected [..]% of audited checks. In a pilot, two adjudications of the same disagreements matched on only [46]% of decisions, so we treat adjudicated values as provisional. All roles are language models from one vendor, so their errors may be correlated; [the first author checked N rows against the papers, accepting M]. We report agreement between LLM passes, not human inter-coder reliability.
 
-Fill the brackets from `task3/agreement.py` output and the audit log. Do not fill any bracket you cannot back with a file.
+Fill the brackets from the script outputs and logs. Do not fill any bracket you cannot back with a file. The bracketed sentence about the author's own check applies only if you do one.
 
-## 8. What the v0 pilot showed (Nov 23)
+## 8. What the pilot showed (Nov 23 to 30)
 
-Coder A (Opus tier) and Coder B (Sonnet tier) coded the 15 pilot papers independently under codebook v0. Results, with the caveat that n = 15 makes every kappa unstable:
+**Coders (15 papers, n too small for stable kappa):**
+- v0 run: `trigger` and `trigger_evidence_level` 87% exact agreement (kappa 0.79), `defense_evaluated_against` 93% (kappa 0.91), `spread` 67%, `locus` 60%, `mechanism_candidate` 47%, `confidence` 60% (kappa 0.33). Their notes flagged six ambiguities, which became codebook v1.
+- v1 run (a regression test of the new rules, not a reliability estimate): the three RQ2/RQ3 fields were disputed on one paper only (P003), but total disagreements did not fall (51 to 54), because four secondary fields got worse. Four more rule fixes followed. Detail: `task3/coding/pilot_comparison.md`.
+- Some disagreement comes from the prompts, not the codebook: the skeptical coder writes `not reported` where the other accepts an abstract's claim. The agreement figure partly measures how different the prompts are.
 
-- `trigger` and `trigger_evidence_level`: 87% exact agreement (13 of 15), kappa 0.79. `defense_evaluated_against`: 93%, kappa 0.91. `spread`: 67%, kappa 0.55. `locus`: 60% exact, Jaccard 0.74. `mechanism_candidate`: 47% exact, Jaccard 0.67. `confidence`: 60%, kappa 0.33.
-- Both coders independently flagged the same ambiguities, which led to the v1 changes (codebook Section 10).
-- **Some disagreement comes from the prompts, not the codebook.** Coder B's rule to require experimental support makes it write `not reported` for `spread` where Coder A accepts the abstract's claim. This is by design, but it means the agreement figure partly measures how different the two prompts are. Report it that way. The pilot disagreements are in `task3/coding/v0/`.
-- On the two papers that matter most for the bridge claim, both coders agreed (`both` and `both-different-locus`), and both marked those rows low confidence.
+**Adjudication is unstable.** Two adjudications of the same 54 disagreements, one by the orchestrating Claude session and one by an independent LLM adjudicator with its own prompt, **agree on only 25 of 54 (46%)**. They differ on the fields with the most judgment: `locus` (2 of 7 the same), `detection_method` (1 of 4), `evidence_type` (0 of 2), `coded_from` (0 of 2), and on one RQ2 field: P003 `trigger` and `trigger_evidence_level` (adjudicated `adversarial` and `both` respectively). Some of that is rule gaps (what counts as `locus`, how to use `coded_from` on an adjudicated row), some is genuine judgment. Table: `task3/coding/v1/adjudication_comparison.md`. The independent adjudicator also marked 7 decisions `unresolved`. **Do not present adjudicated values as settled.**
 
-The **v1 pilot run** then has the same two models code the same 15 papers again under v1, in fresh contexts. It is a **regression test of the new rules, not an independent reliability estimate**, because the rules were written after seeing these papers. The reliability figures for the paper come from batches B01 to B19.
+**Audit (pilot, all 15 rows, 8 fields, 120 checks, auditor Sonnet tier):**
+- 6 corrections, so 95% of checks were accepted; 14 accepts were marked `weak`.
+- On the six key fields: 1 correction in 90 checks (`spread` for P128, itself a weak correction). `trigger`, `trigger_evidence_level`, `locus`, `defense_family` and `defense_evaluated_against` had no corrections. Ten of the 14 `weak` flags are on key fields, six of them on `spread`.
+- `trace_release`: 4 of 15 corrected. The adjudicated sheet said `no` on papers that merely release code or are silent; the auditor set `not reported`, which is what the v1 rule says. This is the field where the pipeline needs the most care.
+- `n_agents`: 1 of 15 corrected.
+- Read this as: the key fields are stable under a second LLM check. It is not independent evidence they are right.
 
-**v1 result (Nov 23):** the three fields that carry RQ2 and RQ3 were disputed on one paper only (P003), but the total number of disagreements did not fall (51 in v0, 54 in v1), because four secondary fields got worse (`trace_release`, `defense_family`, `locus`, `n_agents`). Four further rule fixes (v1.1) address those and have not been re-run. Table and discussion: `task3/coding/pilot_comparison.md`. Do not describe v1 as an overall improvement.
+The final pilot sheet is `task3/coding/PILOT.audited.csv` (labeled `llm-auditor`, `review_status` accepted or corrected by the auditor). The earlier orchestrator adjudication is kept as `PILOT.adj-orchestrator.csv` and the independent adjudication as `PILOT.adj-independent.csv`.
 
-## 9. Pilot adjudication (Nov 24) and what it means for the paper
+## 9. A correction to an earlier claim
 
-The 54 v1 pilot disagreements were adjudicated by **Claude, on your instruction to use my recommendations, not by a human**. Each decision has a rationale in `task3/coding/v1/disagreements.csv`; the result is `task3/coding/PILOT.adjudicated.csv`, with `review_status = pending` and a `review_note` saying so. Facts were checked against the paper text where a PDF exists. Free-text fields in that sheet are Coder A's. Codebook v1 is frozen.
-
-This is fine for the pilot, because the pilot is not used for any figure in the paper. **It would not be fine for batches B01 to B19.** If an LLM also adjudicates and audits those, then nothing in the pipeline is human, and the paper cannot say "a human adjudicated every disagreement and audited a random sample" (Section 4, condition 3, and the draft text in Section 7). Two honest options for the batches: you do the adjudication and the audit yourself, or the paper says the whole pipeline was LLM-based and drops the human claims, which weakens it considerably. Please decide before B01.
-
-**Correction (Nov 30).** An earlier version of this note said the adjudication had produced a concrete example of correlated error: both coders wrote a Hugging Face URL for the MAST dataset that was supposedly not in the paper. That was wrong. The URL is in the paper (Section 1, footnote 2); my text search had been cut off after six lines and missed it. My first adjudication therefore dropped a correct URL, which is now fixed in the record. What is still true: one coder gave a GitHub URL for a different pilot paper (P032) that could not be found in the extracted text, so that value is recorded as unconfirmed. The rule "write only a URL you saw in the text" stays as a precaution, but this pilot did not demonstrate shared-memory error, and the paper must not claim it did.
+An earlier version of this note said the pilot had produced a concrete example of correlated error: both coders wrote a Hugging Face URL for the MAST dataset that was supposedly not in the paper. **That was wrong.** The URL is in the paper (Section 1, footnote 2); my text search had been cut off after six lines and missed it. The first adjudication therefore dropped a correct URL, which is fixed in the record. What is still true: one coder gave a GitHub URL for a different pilot paper (P032) that no one could find in the extracted text, so it is recorded as unconfirmed. The rule "write only a URL you saw in the text" stays as a precaution, but this pilot did not demonstrate shared-memory error, and the paper must not claim it did.
 
 ## 10. Cost and effort
 
-- The LLM cost doubles (two passes over 384 papers plus the 54 maybes).
-- Your time changes: instead of reviewing every row, you adjudicate disagreements and audit 20% of the rest. I cannot yet say how large that is; the pilot gives a first estimate of the disagreement rate. If the disagreement rate is high, the human time can approach the original plan's 45 hours.
-- Because every paper is coded twice, disagreements are found automatically and the human effort goes where the codes are least stable.
+- LLM cost: four roles over the corpus (two coders on every paper; the adjudicator on disagreements; the auditor on 20% of rows). The pilot's two coders took about 5 to 7 minutes each for 15 papers, the adjudicator about 6 minutes for 54 decisions, and the auditor about 2 minutes.
+- Your time: none is required by this pipeline. A personal check of a sample is optional and recommended (Section 4).
