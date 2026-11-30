@@ -9,7 +9,11 @@ A = {r["pid"]: dict(r) for r in csv.DictReader(open(b + "llm-a.csv", encoding="u
 dec = list(csv.DictReader(open(b + "adjudication_independent.csv", encoding="utf-8")))
 unres = {}
 for d in dec:
-    A[d["pid"]][d["field"]] = d["decision"].strip()
+    row = A[d["pid"]]
+    new = d["decision"].strip()
+    if d["field"] in S.EVIDENCE_FIELDS and new != row[d["field"]].strip() and new not in S.NO_EVIDENCE_VALUES:
+        row["evidence_note"] = (row["evidence_note"].rstrip("; ") + f"; {d['field']}: {d['evidence'].strip()} (adjudicator)").strip()
+    row[d["field"]] = new
     if d["unresolved"] == "yes": unres.setdefault(d["pid"], []).append(d["field"])
 for p, r in A.items():
     r["coder"] = "llm-adjudicator"; r["review_status"] = "pending"

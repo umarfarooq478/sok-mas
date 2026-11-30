@@ -46,7 +46,7 @@ D = {
  36: ("adversarial", "Monitoring was tested in the group evaluations; paraphrasing and parameter optimisation are theoretical and not the main defense."),
  37: ("not reported", "v1.1: paper does not say traces are withheld; only an open evaluation framework is mentioned."),
  38: ("not reported", "Code and data link exists but the text does not say the data are failure traces; Task 5 should check the repository."),
- 39: ("yes: github.com/multi-agent-systems-failure-taxonomy/MAST (dataset MAST-Data); license: unknown", "Release of MAST-Data stated; GitHub URL found in the paper text. The Hugging Face URL both coders gave was NOT found in the extracted text, so it is not used."),
+ 39: ("yes: huggingface.co/datasets/mcemri/MAST-Data; github.com/multi-agent-systems-failure-taxonomy/MAST; license: unknown", "CORRECTED Nov 30: the first version of this decision dropped the Hugging Face URL because my text search was truncated. The URL is in the paper (Section 1, footnote 2) and the release of traces and annotations is stated; the GitHub URL is also in the text."),
  40: ("yes: public repository named in the paper (URL to confirm in Task 5); license: unknown", "Paper says dataset is in a public repository; the specific URL one coder gave could not be confirmed in the text."),
  41: ("not reported", "Code link only; no trace release stated."),
  42: ("not reported", "Code link only; no trace release stated."),

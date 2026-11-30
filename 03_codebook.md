@@ -550,7 +550,7 @@ The validator fails on: a wrong header, a blank cell, a value outside this codeb
 
 The v1 pilot run did not reduce total disagreements (51 to 54), though the fields behind RQ2 and RQ3 were disputed on one paper only. Four secondary fields had got worse, so four rules were tightened. They have not been re-run on the pilot; batch B01 is their first test.
 
-1. `trace_release`: `no` only if the paper says the data are not released; `not reported` if it says nothing. Only a URL seen in the text may be written, never one from memory (both coders wrote the same Hugging Face address that the paper does not contain).
+1. `trace_release`: `no` only if the paper says the data are not released; `not reported` if it says nothing. Only a URL seen in the text may be written, never one from memory (a precaution; an earlier claim that the pilot showed both coders inventing a URL was wrong and is corrected in `03_coding_method.md`, Section 9).
 2. `defense_family`: at most two values, main idea first, and `other:<label>` only when no listed family fits the main idea.
 3. `locus` and the other multi-value fields: primary value first; agreement is also reported on the first value.
 4. `spread`: the `not studied` value is removed; use `not reported`.
