@@ -1,0 +1,15 @@
+# Codebook issues log (v1 is frozen; these are collected, not applied)
+
+Rule: no change to a frozen codebook in the middle of the batches. Issues are logged here with the evidence, and reviewed together after batch B03 (or earlier if one blocks coding). Any change then goes into `03_codebook.md` Section 10 with its reason, and the batches already coded are re-checked for that field.
+
+| # | Field | Issue | Found in | Proposed fix (not applied) |
+|---|---|---|---|---|
+| 1 | `mechanism_primary` | "Pick exactly one" conflicts with the hard case "do not code a failure mentioned only in the motivation". Attribution and broad-taxonomy papers rarely name a mechanism outside their motivation. | B01 adjudicator, both coders | Allow `not reported` explicitly for papers that localize failures without naming a mechanism, and say so in the rule. |
+| 2 | `system_type` | The value table allows `mixed` for a hybrid, but the rule limits it to papers that study several types. A single hybrid system (for example a tool that combines hierarchical and sequential agents) fits neither. | B01 adjudicator (P050) | Let `mixed` cover a single hybrid system as well, or add `hybrid`. |
+| 3 | `locus` | No value for infrastructure or framework-level faults (155 of 385 faults in one framework bug study). | B01 adjudicator (P134) | Add `infrastructure-or-framework`, or code `not reported` for framework bug studies. |
+| 4 | `defense_family` | Attribution papers that also test a repair or retry step: the hard case says `none`, but several papers report task-success gains from the repair. Coders coded it inconsistently. | B01 Coder A notes | Decide whether an attribution-guided repair counts as a defense. Recommend yes if the paper evaluates it with an experiment, `other:attribution-guided-repair`. |
+| 5 | `trace_release` | Papers that say data "will be released", or that release labeled issues or test inputs, not run traces. | B01 Coder A and B notes | `not reported` for promised releases; `yes` only for released runs or traces. Add this to the rule text. |
+| 6 | `defense_family` | When a defense was evaluated but the design is not stated (abstract-only papers), the adjudicator reached for a codebook illustration. | B01 (P145) | Add to the rule: "If the design is not stated, `not reported`; never copy an illustration." |
+| 7 | `n_agents` | `varies` cannot be verified when a paper uses many systems and states no counts; the adjudicator used `not reported`. | B01 adjudicator (four papers) | Say: `varies` only if the paper shows different counts; otherwise `not reported`. |
+| 8 | `evidence_type` | Coders disagreed on 10 of 20 papers (union of `trace-analysis` and `experiment` for attribution papers). Now resolved by a fixed rule (union, at most two), not by the adjudicator. | B01 | Keep the rule; consider merging the two values for attribution papers. |
+| 9 | `coded_from`, `confidence` | Describe the coder's reading, not the paper. Resolved by fixed rules (deeper read; lower confidence). | pilot, B01 | Keep. |

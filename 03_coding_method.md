@@ -108,3 +108,16 @@ An earlier version of this note said the pilot had produced a concrete example o
 
 - LLM cost: four roles over the corpus (two coders on every paper; the adjudicator on disagreements; the auditor on 20% of rows). The pilot's two coders took about 5 to 7 minutes each for 15 papers, the adjudicator about 6 minutes for 54 decisions, and the auditor about 2 minutes.
 - Your time: none is required by this pipeline. A personal check of a sample is optional and recommended (Section 4).
+
+## 11. Batch log
+
+### B01 (20 papers, theme T1 failure attribution and debugging; finished Dec 1)
+
+- **Roles:** Coder A (Opus tier), Coder B (Sonnet tier), adjudicator (Opus tier), auditor (Sonnet tier), all LLM; no human checked any row (0 of 20). Final sheet: `task3/coding/B01.final.csv` (16 rows labeled `llm-adjudicator`, 4 audited rows labeled `llm-auditor`; rows outside the audit sample have `review_status = unaudited`).
+- **Agreement between the coders** (exact; kappa where single-valued): `trigger` 95% (0.65), `trigger_evidence_level` 95% (0.65), `spread` 95% (0.64), `trace_release` 95% (0.86), `defense_evaluated_against` 85% (0.66), `paper_type` 85% (0.76), `system_type` 80% (0.59), `n_agents` 75% (0.53), `mechanism_primary` 75% (0.68), `defense_family` 70%, `locus` 55% (80% on the first value), `evidence_type` 50%. All 20 papers had at least one disagreement (62 in total). Kappas are lower than the percentages suggest because 19 of 20 papers are `benign-bug`, which makes chance agreement high.
+- **Fixed rules (new):** `coded_from`, `confidence` and `evidence_type` disagreements (19 of the 62) are resolved by fixed rules in `schema.AUTO_RESOLVED`, not by the adjudicator, because they describe the coder's reading or are a union of evidence kinds, and the pilot showed adjudicators cannot settle them consistently. The adjudicator decided the other 43.
+- **Adjudication:** 43 decisions, 19 marked `unresolved` on 12 papers (mostly `n_agents` where a paper uses many systems with no counts, and abstract-only papers whose defense or mechanism is not described). One adjudicator decision was overridden by the orchestrating session (P145 `defense_family`: the value came from a codebook illustration, not from evidence); the override is written into the decision file.
+- **Audit (4 papers: P066, P100, P140, P145; 8 fields; 32 checks):** the auditor accepted 31 and proposed one correction (97% accepted). That correction (P145 `defense_family` to `monitoring`) was a weak guess that the auditor itself said could equally be `sandboxing-isolation`; it was **rejected on review** and the value stays `not reported`. Ten accepts were marked `weak`, seven of them on the two abstract-only audited papers. The paper should report the auditor's raw result (1 proposed correction in 32) and the rejected correction, not "100% accepted".
+- **Coverage:** 11 of 20 rows are abstract-only (no PDF), 12 of 20 are `low` confidence, 14 have no defense, and 7 have no named mechanism (`not reported`), which is expected for attribution papers.
+- **Scope recommendations** for six papers are in `task3/scope_decisions.csv` (P050 recommended for exclusion at the final merge).
+- **Rule tensions found** are logged in `task3/codebook_issues.md`; the codebook is not changed mid-run.
