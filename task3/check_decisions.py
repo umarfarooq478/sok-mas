@@ -1,9 +1,9 @@
-"""Check an adjudication decisions file against the schema and the disagreement list. usage: python3 task3/check_decisions.py DECISIONS.csv"""
+"""Check an adjudication decisions file against the schema and the disagreement list. usage: python3 task3/check_decisions.py DECISIONS.csv [DISAGREEMENTS.csv]   (default list: task3/coding/v1/disagreements.csv)"""
 import csv, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import schema as S
 path = sys.argv[1]
-dis = list(csv.DictReader(open("task3/coding/v1/disagreements.csv", encoding="utf-8")))
+dis = list(csv.DictReader(open(sys.argv[2] if len(sys.argv) > 2 else "task3/coding/v1/disagreements.csv", encoding="utf-8")))
 dec = list(csv.DictReader(open(path, encoding="utf-8")))
 err = []
 if [c for c in (dec[0].keys() if dec else [])] != ["pid", "field", "decision", "rationale", "evidence", "unresolved"]: err.append("header must be pid,field,decision,rationale,evidence,unresolved")

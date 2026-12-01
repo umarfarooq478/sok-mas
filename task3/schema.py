@@ -15,7 +15,7 @@ ID_COLS = ["pid", "coder"]
 TAIL_COLS = ["review_status", "review_note"]
 
 CODERS = ["llm-a", "llm-b", "llm-adjudicator", "llm-auditor", "human"]   # `human` is reserved for rows a person actually coded or checked
-REVIEW_STATUS = ["pending", "accepted", "corrected", "flagged"]
+REVIEW_STATUS = ["pending", "accepted", "corrected", "flagged", "unaudited"]   # unaudited: not in the audit sample; nobody has checked the row beyond the coders and adjudicator
 
 # fields whose substantive values need a tagged passage in evidence_note ("<field>: ...")
 EVIDENCE_FIELDS = ["trigger", "trigger_evidence_level", "locus", "spread", "defense_family", "defense_evaluated_against"]

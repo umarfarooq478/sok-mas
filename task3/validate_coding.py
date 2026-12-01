@@ -3,7 +3,7 @@
 usage: python3 task3/validate_coding.py SHEET.csv [--final] [--index task3/paper_index.csv]
 Errors (exit 1): wrong header, blank cell, value outside the codebook, broken cross-field rule, missing evidence tag, unknown or duplicate pid.
 Warnings: abstract-only row marked high, `TBD` left in draft mode.
---final additionally forbids `TBD` and requires review_status accepted or corrected.
+--final additionally forbids `TBD` and requires review_status accepted, corrected or unaudited (unaudited = outside the audit sample).
 """
 import csv, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -19,7 +19,7 @@ def check_row(row, final, known_pids, pdf_pids):
     if known_pids is not None and pid not in known_pids: err.append(f"unknown pid {pid!r}")
     if row.get("coder") not in S.CODERS: err.append(f"coder must be one of {S.CODERS}")
     if row.get("review_status") not in S.REVIEW_STATUS: err.append(f"review_status must be one of {S.REVIEW_STATUS}")
-    if final and row.get("review_status") not in ("accepted", "corrected"): err.append("final mode: review_status must be accepted or corrected")
+    if final and row.get("review_status") not in ("accepted", "corrected", "unaudited"): err.append("final mode: review_status must be accepted, corrected or unaudited")
     if not row.get("review_note", "").strip(): err.append("review_note is blank (write `none` if nothing to say)")
     for f in S.FIELDS:
         n, v = f["name"], (row.get(f["name"]) or "").strip()

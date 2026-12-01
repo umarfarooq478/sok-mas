@@ -38,7 +38,7 @@ def main(pa, pb, prefix):
     print("| field | kind | exact agreement | Cohen's kappa | mean Jaccard | first-value agreement |\n|---|---|---|---|---|---|")
     for r in rows: print("| " + " | ".join(r) + " |")
     with open(f"{prefix}.disagreements.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f); w.writerow(["pid", "field", "llm_a", "llm_b", "adjudicated"]); [w.writerow(list(d) + [""]) for d in dis]
+        w = csv.writer(f); w.writerow(["pid", "field", "llm_a", "llm_b"]); [w.writerow(list(d)) for d in dis]
     per = collections.Counter(d[0] for d in dis)
     print(f"\n{len(dis)} disagreements on {len(per)} of {len(pids)} papers -> {prefix}.disagreements.csv")
     print("papers with most disagreements:", per.most_common(5))

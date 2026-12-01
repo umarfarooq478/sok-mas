@@ -1,12 +1,18 @@
 """Apply the auditor's log to PILOT.adj-independent.csv -> PILOT.audited.csv (coder llm-auditor) and report acceptance rates.
-usage: python3 task3/assemble_audited.py"""
+usage: python3 task3/assemble_audited.py [BATCH]   (default PILOT)"""
 import csv, collections, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import schema as S
-rows = {r["pid"]: dict(r) for r in csv.DictReader(open("task3/coding/PILOT.adj-independent.csv", encoding="utf-8"))}
-log = list(csv.DictReader(open("task3/coding/v1/audit_log.csv", encoding="utf-8")))
+BATCH = sys.argv[1] if len(sys.argv) > 1 else "PILOT"
+if BATCH == "PILOT": P_IN, P_LOG, P_OUT, P_SUM = "task3/coding/PILOT.adj-independent.csv", "task3/coding/v1/audit_log.csv", "task3/coding/PILOT.audited.csv", "task3/coding/v1/audit_summary.md"
+else: P_IN, P_LOG, P_OUT, P_SUM = f"task3/coding/{BATCH}.adjudicated.csv", f"task3/coding/{BATCH}.audit_log.csv", f"task3/coding/{BATCH}.final.csv", f"task3/coding/{BATCH}.audit_summary.md"
+rows = {r["pid"]: dict(r) for r in csv.DictReader(open(P_IN, encoding="utf-8"))}
+log = list(csv.DictReader(open(P_LOG, encoding="utf-8")))
+sample = {r["pid"] for r in csv.DictReader(open("task3/paper_index.csv", encoding="utf-8")) if r["audit_sample"] == "Y"} & set(rows)
+audited = sample
 FIELDS = ["trigger", "trigger_evidence_level", "locus", "spread", "defense_family", "defense_evaluated_against", "trace_release", "n_agents"]
-assert len(log) == 8 * len(rows), f"expected {8 * len(rows)} audit rows, got {len(log)}"
+assert len(log) == 8 * len(audited), f"expected {8 * len(audited)} audit rows ({len(audited)} audited papers), got {len(log)}"
+assert {e["pid"] for e in log} == audited, "audit log covers the wrong papers"
 stat = collections.defaultdict(lambda: [0, 0, 0]); changes = collections.defaultdict(list)
 for e in log:
     p, f = e["pid"], e["field"]
@@ -18,15 +24,17 @@ for e in log:
             rows[p]["evidence_note"] = (rows[p]["evidence_note"].rstrip("; ") + f"; {f}: {e['evidence'].strip()} (auditor)").strip()
     if e["weak"] == "yes": s[2] += 1
 for p, r in rows.items():
+    if p not in audited:
+        r["review_status"] = "unaudited"; continue     # outside the audit sample: keep the adjudicated or Coder A label
     r["coder"] = "llm-auditor"
     r["review_status"] = "corrected" if changes[p] else "accepted"
     r["review_note"] = (r["review_note"] + " Audited by an LLM auditor (task3/prompts/auditor.md), not by a human." + (" Corrected: " + ", ".join(changes[p]) + "." if changes[p] else "")).strip()
-with open("task3/coding/PILOT.audited.csv", "w", newline="", encoding="utf-8") as f:
+with open(P_OUT, "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, S.COLUMNS); w.writeheader(); w.writerows(rows.values())
 tot = sum(s[0] for s in stat.values()); cor = sum(s[1] for s in stat.values())
 lines = ["| field | audited | corrected | accepted | weak |", "|---|---|---|---|---|"]
 for f in FIELDS:
     n, c, w_ = stat[f]; lines.append(f"| {f} | {n} | {c} | {(n - c) / n:.0%} | {w_} |")
 lines.append(f"| **all** | {tot} | {cor} | {(tot - cor) / tot:.0%} | {sum(s[2] for s in stat.values())} |")
-open("task3/coding/v1/audit_summary.md", "w").write("\n".join(lines) + "\n")
+open(P_SUM, "w").write("\n".join(lines) + "\n")
 print("\n".join(lines)); print("rows corrected:", sum(bool(v) for v in changes.values()), "of", len(rows))
