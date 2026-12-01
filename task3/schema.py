@@ -257,3 +257,10 @@ TRIGGER_LEVEL = {
     "both": {"direct-both", "both-different-locus"},
     "not applicable": {"not applicable"},
 }
+
+# fields whose disagreements are resolved by a fixed rule, not by the adjudicator (they describe the coder's reading, or are a union of evidence kinds)
+AUTO_RESOLVED = {
+    "coded_from": "the deeper of the two reads (full-text > abstract-plus-sections > abstract-only)",
+    "confidence": "the lower of the two (low < medium < high)",
+    "evidence_type": "the union of the two, at most two values, Coder A's order first",
+}
