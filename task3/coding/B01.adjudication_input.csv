@@ -1,0 +1,44 @@
+pid,field,llm_a,llm_b
+P050,system_type,hierarchy,not reported
+P130,system_type,hierarchy,not reported
+P140,system_type,mixed,not reported
+P145,system_type,not reported,decentralized
+P062,n_agents,not reported,varies
+P066,n_agents,not reported,varies
+P130,n_agents,not reported,varies
+P140,n_agents,3-5,not reported
+P146,n_agents,not reported,varies
+P050,mechanism_primary,other:target-system-fault-propagation-misleading-rca,not reported
+P066,mechanism_primary,error-cascade,not reported
+P097,mechanism_primary,coordination-or-communication-failure,not reported
+P101,mechanism_primary,error-cascade,other:misdirected-reflection-contaminating-memory
+P134,mechanism_primary,other:dependency-or-interface-contract-violation,other:agentic-framework-implementation-fault
+P100,mechanism_secondary,unverified-handoff,none
+P134,mechanism_secondary,tool-misuse,none
+P050,trigger,benign-bug,not applicable
+P050,trigger_evidence_level,benign-only,not applicable
+P050,locus,environment-input,not reported
+P078,locus,orchestrator;one-agent;tool,one-agent
+P097,locus,not reported,one-agent
+P102,locus,one-agent;message-channel,one-agent
+P120,locus,one-agent;tool,one-agent
+P130,locus,one-agent;orchestrator,one-agent
+P134,locus,one-agent;environment-input;tool,not reported
+P140,locus,one-agent;message-channel,one-agent
+P146,locus,one-agent;orchestrator,one-agent
+P100,spread,not reported,cascades
+P050,detection_method,trace-analysis;anomaly-detector,trace-analysis
+P102,detection_method,trace-analysis,none
+P050,defense_family,verification-agent,none
+P057,defense_family,other:attribution-guided-optimization,not reported
+P101,defense_family,redundancy-fault-tolerance,other:attribution-guided-targeted-reflection
+P102,defense_family,other:group-deliberation-intervention,not reported
+P110,defense_family,other:prompt-level-intervention,other:instruction-level-prompt-patch
+P145,defense_family,sandboxing-isolation,monitoring
+P050,defense_evaluated_against,benign,not applicable
+P057,defense_evaluated_against,benign,not reported
+P102,defense_evaluated_against,benign,not reported
+P140,trace_release,yes: github.com/GeoffreyWang1117/AgentTrace/tree/iclr2026-aiwild-camera-ready; license: unknown,yes: github.com/GeoffreyWang1117/AgentTrace; license: unknown
+P108,paper_type,attribution-method,mixed
+P135,paper_type,attribution-method,mixed
+P145,paper_type,attribution-method,mixed
