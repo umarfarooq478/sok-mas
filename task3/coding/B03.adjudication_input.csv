@@ -1,0 +1,41 @@
+pid,field,llm_a,llm_b
+P234,system_type,not reported,mixed
+P257,system_type,not reported,mixed
+P259,system_type,mixed,hierarchy
+P293,system_type,not reported,mixed
+P234,n_agents,not reported,varies
+P237,n_agents,3,varies
+P266,n_agents,not reported,varies
+P271,n_agents,not reported,varies
+P274,n_agents,not reported,varies
+P280,n_agents,not reported,varies
+P283,n_agents,not reported,varies
+P287,n_agents,not reported,varies
+P293,n_agents,not reported,varies
+P325,n_agents,not reported,varies
+P328,n_agents,not reported,varies
+P235,mechanism_primary,not reported,error-cascade
+P246,mechanism_primary,not reported,error-cascade
+P259,mechanism_primary,orchestrator-compromise,coordination-or-communication-failure
+P266,mechanism_primary,not reported,error-cascade
+P271,mechanism_primary,not reported,error-cascade
+P279,mechanism_primary,not reported,error-cascade
+P318,mechanism_primary,coordination-or-communication-failure,other:collective-mechanism-violation
+P327,mechanism_primary,other:operational-fault,other:operational-fault-injection
+P245,locus,one-agent;message-channel,one-agent
+P259,locus,orchestrator;environment-input,orchestrator
+P318,locus,not reported,message-channel;shared-memory
+P325,locus,message-channel;one-agent,message-channel
+P327,locus,tool;message-channel;one-agent,tool;message-channel;orchestrator
+P245,spread,cascades,not reported
+P328,spread,not reported,cascades
+P283,detection_method,trace-analysis;output-check,trace-analysis
+P293,detection_method,trace-analysis,none
+P330,detection_method,trace-analysis;anomaly-detector,trace-analysis
+P237,defense_family,monitoring;input-filtering,monitoring
+P259,defense_family,other:structured-task-representation,other:taxonomy-guided-structured-representation
+P237,trace_release,not reported,yes: github.com/yibo-hu-lab/observability-boundary; license: unknown
+P237,paper_type,defense,mixed
+P246,paper_type,defense,mixed
+P279,paper_type,failure-study,mixed
+P318,paper_type,attribution-method,failure-study

@@ -132,3 +132,13 @@ An earlier version of this note said the pilot had produced a concrete example o
 - **Scope concerns for the final merge:** P156 (many bugs not multi-agent specific), P171 (one of three systems is single-agent), P185 (workflow nodes are role-specific LLM calls), P218 (TRAIL traces may be single-agent), P198 (could not be checked).
 - **Possible slip not yet checked:** the adjudicator noticed P187 `n_agents` = 5 from both coders while Table 3 lists 6 model configurations.
 - **Rule tensions** are appended to `task3/codebook_issues.md` (issues 10 to 12).
+
+### B03 (20 papers, theme T1 failure attribution and debugging; finished Dec 18)
+
+- **Roles:** Coder A (Opus tier), Coder B (Sonnet tier), adjudicator (Opus tier), auditor (Sonnet tier), all LLM; no human checked any row (0 of 20). Final sheet: `task3/coding/B03.final.csv` (16 rows `llm-adjudicator`, 4 audited rows `llm-auditor`).
+- **Independence note:** Coder B opened `task3/coding/example.csv` (the worked example, P023) once to check the header. It holds nothing from B03 or the other coder, so it does not affect independence.
+- **Agreement between the coders:** `trigger`, `trigger_evidence_level`, `defense_evaluated_against`, `mechanism_secondary` and `coded_from` 100%; `trace_release` 95%; `spread` 90% (kappa 0.44); `defense_family` 90%; `system_type` 80%; `paper_type` 80%; `locus` 75% (95% on the first value); `evidence_type` 75%; `mechanism_primary` 60%; `n_agents` 45% (kappa 0.22). 49 disagreements on all 20 papers. 19 of 20 papers are `benign-bug`, so kappa on the trigger fields says little.
+- **Adjudication:** 9 disagreements resolved by fixed rules, 40 decided by the adjudicator, 14 marked `unresolved` on 10 papers (mostly `n_agents` and `system_type`).
+- **Audit (P266, P271, P318, P327; 32 checks):** 32 accepted, 0 corrections proposed, 8 rows weak (P318 and P327 have no PDF; `n_agents` weak on P266 and P271). Clean raw acceptance on 4 papers is weak evidence of quality: the auditor and coders share a vendor, and half the audited papers were abstract-only.
+- **Coverage:** 15 of 20 rows have a PDF read, 5 abstract-only (P235, P279, P318, P327, P330).
+- **Flags for later:** P237 and P283 release code or a testbed, not traces (coded `not reported`; Task 5 should check their repositories); P293 Zenodo deposit holds derived items, not raw traces (adjudicated value should be checked in Task 5); scope concerns for P235, P330 (multi-agent status not stated) and P283 (TRAIL includes single-agent traces); P279 `paper_type` fits neither value cleanly.
