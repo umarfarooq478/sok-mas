@@ -1,0 +1,33 @@
+pid,field,original,verdict,new_value,evidence,weak
+P156,trigger,benign-bug,accept,,"defects ""independently of model capabilities""; fixed GitHub issues, no adversary (§2.2)",no
+P156,trigger_evidence_level,benign-only,accept,,codebook rule: benign-bug goes with benign-only,no
+P156,locus,one-agent; orchestrator; tool,accept,,"Table 3: ""Intelligence accounting for the largest share (25%), followed by Orchestration (20%) and Action (15%)"" (§6)",no
+P156,spread,not reported,accept,,"Taxonomy of 409 bug reports; no measure of movement between agents; intro ""can propagate widely"" is only a claim",no
+P156,defense_family,none,accept,,No defense proposed or evaluated; taxonomy and testing-implication discussion only,no
+P156,defense_evaluated_against,not applicable,accept,,codebook rule: none goes with not applicable,no
+P156,trace_release,not reported,correct,yes: Zenodo doi 10.5281/zenodo.21364480; license: unknown,"Data Availability Statement: ""Data, code, and the annotation cookbook are available at [58]"" (Zenodo artifact, §11/refs). Data is annotated bug reports, not agent traces",yes
+P156,n_agents,not reported,accept,,Study of bugs in 5 frameworks; no main experiment with a stated agent count,no
+P160,trigger,benign-bug,accept,,"TracerTraj ""programmatic fault injection""; Who&When ""organic"" failures (App. A, Table 4); no attacker",no
+P160,trigger_evidence_level,benign-only,accept,,"codebook rule: benign-bug goes with benign-only; Ethical Considerations: tool is for ""benign debugging""",no
+P160,locus,one-agent,accept,,"Task: identify responsible agent a* and decisive step t* (§3, §5.1); injected faults at one step",no
+P160,spread,not reported,accept,,"Attribution method; reports only top-1 agent/step accuracy (Table 1), no movement measure",no
+P160,defense_family,none,accept,,"ErrorProbe is a diagnosis/attribution method, no mitigation or defense evaluated",no
+P160,defense_evaluated_against,not applicable,accept,,codebook rule: none goes with not applicable,no
+P160,trace_release,not reported,accept,,"Appendix A Licensing: uses existing TracerTraj, Who&When; no release of new traces or URL stated",no
+P160,n_agents,not reported,accept,,Table 4 gives benchmark sizes (127/127/58) only; agent counts not stated in text read,yes
+P197,trigger,benign-bug,accept,,"165 GAIA traces; failures from loops, step limits, tool errors; no adversary (§V.B)",no
+P197,trigger_evidence_level,benign-only,accept,,codebook rule: benign-bug goes with benign-only,no
+P197,locus,orchestrator; tool,accept,,"""level-2 and level-3 failures are dominated by loops and step limits""; tool instability signals (§V.B)",no
+P197,spread,not reported,accept,,Trace-level signals per run; no measure of failure moving between agents,no
+P197,defense_family,monitoring,accept,,"Warning-triggered policy ""diversifies information seeking after loop warnings"" (§V.D)",no
+P197,defense_evaluated_against,benign,accept,,10-task Level-2 pilot on same benign GAIA failures; post-warning token fraction 0.638 to 0.304 (§V.D),no
+P197,trace_release,not reported,accept,,"No repository, dataset or release statement found in text",no
+P197,n_agents,3,accept,,"""three roles: an orchestrator, a search agent, and an execution agent"" (§III)",no
+P201,trigger,both,accept,,"abstract: ""factual attrition"" (benign) and ""a single malicious agent can inject misinformation""",yes
+P201,trigger_evidence_level,both-different-locus,accept,,abstract: no passage showing same role under both triggers; codebook rule: if unsure use both-different-locus,yes
+P201,locus,message-channel; one-agent,accept,,"abstract: facts ""distributed across agents"", ""malicious agent can inject misinformation into the shrinking shared context""; no PDF",yes
+P201,spread,cascades,correct,not reported,"abstract: ""tracks their survival across discussion rounds""; no statement that failure passes between agents; codebook rule: spread from abstract claim",yes
+P201,defense_family,none,accept,,"abstract: proposes evaluation measures (DelibTrace), no defense; no PDF",yes
+P201,defense_evaluated_against,not applicable,accept,,codebook rule: none goes with not applicable,no
+P201,trace_release,not reported,accept,,abstract silent on release; no PDF available,yes
+P201,n_agents,not reported,accept,,abstract gives no agent count; no PDF available,yes

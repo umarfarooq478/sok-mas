@@ -121,3 +121,14 @@ An earlier version of this note said the pilot had produced a concrete example o
 - **Coverage:** 11 of 20 rows are abstract-only (no PDF), 12 of 20 are `low` confidence, 14 have no defense, and 7 have no named mechanism (`not reported`), which is expected for attribution papers.
 - **Scope recommendations** for six papers are in `task3/scope_decisions.csv` (P050 recommended for exclusion at the final merge).
 - **Rule tensions found** are logged in `task3/codebook_issues.md`; the codebook is not changed mid-run.
+
+### B02 (20 papers, theme T1 failure attribution and debugging; finished Dec 18)
+
+- **Roles:** Coder A (Opus tier), Coder B (Sonnet tier), adjudicator (Opus tier), auditor (Sonnet tier), all LLM; no human checked any row (0 of 20). Final sheet: `task3/coding/B02.final.csv` (16 rows `llm-adjudicator`, 4 audited rows `llm-auditor`).
+- **Agreement between the coders:** `trigger`, `trigger_evidence_level`, `defense_family` and `defense_evaluated_against` 100%; `spread` 95% (kappa 0.73); `paper_type` 95%; `system_type` 80%; `locus` 75% (90% on the first value); `n_agents` 70%; `mechanism_primary` 70%; `trace_release` 70% (kappa 0.37); `evidence_type` 50%. 54 disagreements on all 20 papers. Kappa is not meaningful for the trigger fields here because the coders agreed everywhere and most papers share a value.
+- **Adjudication:** 17 disagreements resolved by fixed rules, 37 decided by the adjudicator, 11 marked `unresolved` on 9 papers (mostly `n_agents` and `system_type` where papers give no counts or structure).
+- **Audit (P156, P160, P197, P201; 32 checks):** 30 accepted, 2 corrections proposed (94% raw), 9 rows weak (7 on P201, which has no PDF). The `spread` correction for P201 (`cascades` to `not reported`, abstract only) was applied. The `trace_release` correction for P156 (`not reported` to `yes`, Zenodo artifact) was **rejected on review**: the artifact holds annotated bug reports and code, not run traces (codebook issue 5). Report raw result and the rejection, as for B01.
+- **Coverage:** 12 of 20 rows have a PDF read, 8 abstract-only; P198 has no abstract or PDF and is coded from its title alone (most key fields `not reported`).
+- **Scope concerns for the final merge:** P156 (many bugs not multi-agent specific), P171 (one of three systems is single-agent), P185 (workflow nodes are role-specific LLM calls), P218 (TRAIL traces may be single-agent), P198 (could not be checked).
+- **Possible slip not yet checked:** the adjudicator noticed P187 `n_agents` = 5 from both coders while Table 3 lists 6 model configurations.
+- **Rule tensions** are appended to `task3/codebook_issues.md` (issues 10 to 12).

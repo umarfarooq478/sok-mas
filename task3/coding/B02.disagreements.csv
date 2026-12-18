@@ -1,0 +1,55 @@
+pid,field,llm_a,llm_b
+P160,system_type,not reported,mixed
+P162,system_type,mixed,not reported
+P171,system_type,mixed,hierarchy
+P199,system_type,mixed,decentralized
+P160,n_agents,not reported,varies
+P184,n_agents,not reported,varies
+P195,n_agents,not reported,varies
+P200,n_agents,not reported,varies
+P201,n_agents,not reported,varies
+P218,n_agents,not reported,varies
+P156,mechanism_primary,other:framework-implementation-defect,other:framework-implementation-bug
+P171,mechanism_primary,tool-misuse,not reported
+P184,mechanism_primary,coordination-or-communication-failure,not reported
+P187,mechanism_primary,role-or-spec-drift,other:trajectory-level-hallucination
+P199,mechanism_primary,error-cascade,not reported
+P201,mechanism_primary,coordination-or-communication-failure,collusion-or-groupthink
+P156,mechanism_secondary,orchestrator-compromise,none
+P171,mechanism_secondary,orchestrator-compromise,none
+P198,mechanism_secondary,not reported,none
+P199,mechanism_secondary,collusion-or-groupthink,none
+P201,mechanism_secondary,collusion-or-groupthink,error-cascade
+P171,locus,one-agent; orchestrator; environment-input,one-agent;orchestrator
+P184,locus,one-agent; message-channel,one-agent
+P197,locus,orchestrator; tool,orchestrator
+P199,locus,one-agent; environment-input,one-agent
+P231,locus,not reported,one-agent
+P201,spread,amplifies,cascades
+P199,detection_method,trace-analysis,trace-analysis;output-check
+P201,detection_method,trace-analysis,output-check
+P231,detection_method,runtime-monitor; anomaly-detector,anomaly-detector
+P156,trace_release,"yes: Zenodo doi:10.5281/zenodo.21364480 (annotated bug dataset, not run traces); license: unknown","yes: doi:10.5281/zenodo.21364480 (Zenodo artifact for bug annotations, not run traces); license: unknown"
+P171,trace_release,yes: https://github.com/TraceElephant/TraceElephant; license: CC BY 4.0,yes: github.com/TraceElephant/; license: CC BY 4.0 for traces and annotations
+P177,trace_release,yes: https://github.com/aritra741/AgentCollabBench (entries include recorded agent conversations); license: MIT,yes: github.com/aritra741/AgentCollabBench; license: MIT
+P184,trace_release,yes: https://github.com/mala-lab/VerifyMAS (code and hypothesis-verification data built on benchmark trajectories); license: unknown,yes: github.com/mala-lab/VerifyMAS (code and data per abstract); license: unknown
+P187,trace_release,"yes: public repository named in the paper (URL to confirm in Task 5), Hugging Face Hub, promised upon acceptance; license: CC BY 4.0",not reported
+P199,trace_release,yes: https://github.com/11inaki11/BLAME (session logs); https://github.com/11inaki11/POIROT-Results (evaluation logs); license: unknown,yes: github.com/11inaki11/BLAME (fault scenarios and session logs); license: unknown (POIROT library MIT)
+P199,paper_type,attribution-method,mixed
+P160,evidence_type,experiment,trace-analysis; experiment
+P175,evidence_type,experiment,trace-analysis; experiment
+P184,evidence_type,experiment,trace-analysis; experiment
+P195,evidence_type,experiment,trace-analysis; experiment
+P197,evidence_type,experiment; trace-analysis,experiment
+P198,evidence_type,experiment,trace-analysis
+P199,evidence_type,experiment,trace-analysis; experiment
+P200,evidence_type,experiment,trace-analysis; experiment
+P218,evidence_type,experiment,trace-analysis; experiment
+P224,evidence_type,experiment,trace-analysis; experiment
+P185,coded_from,full-text,abstract-plus-sections
+P197,coded_from,full-text,abstract-plus-sections
+P157,confidence,medium,low
+P162,confidence,medium,low
+P185,confidence,medium,low
+P199,confidence,low,medium
+P209,confidence,medium,low
