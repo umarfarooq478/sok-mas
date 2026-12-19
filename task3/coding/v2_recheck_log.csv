@@ -1,0 +1,27 @@
+batch,pid,field,before,after
+PILOT,P032,mechanism_primary,error-cascade,not reported
+PILOT,P248,system_type,pipeline,mixed
+PILOT,P128,spread,cascades,not reported
+B01,P062,mechanism_primary,error-cascade,not reported
+B01,P066,mechanism_primary,error-cascade,not reported
+B01,P101,mechanism_primary,error-cascade,not reported
+B01,P130,mechanism_primary,error-cascade,not reported
+B01,P108,trace_release,yes: public repository named in the paper (URL to confirm in Task 5); license: unknown,not reported
+B01,P134,trace_release,yes: github.com/mehilshah/Faults-in-Agentic-AI-Replication-Package; license: unknown,not reported
+B02,P160,mechanism_primary,error-cascade,not reported
+B02,P185,mechanism_primary,error-cascade,not reported
+B02,P171,trace_release,yes: https://github.com/TraceElephant/TraceElephant; license: CC BY 4.0,not reported
+B02,P184,trace_release,yes: https://github.com/mala-lab/VerifyMAS (code and hypothesis-verification data built on annotated Aegis-Bench and Who&When trajectories); license: unknown,not reported
+B02,P187,trace_release,"yes: Hugging Face Hub (promised upon acceptance; URL not given, to confirm in Task 5); license: CC BY 4.0",not reported
+B03,P234,system_type,mixed,not reported
+B03,P234,mechanism_primary,error-cascade,not reported
+B03,P246,mechanism_primary,error-cascade,not reported
+B03,P257,mechanism_primary,error-cascade,not reported
+B03,P266,n_agents,varies,not reported
+B03,P266,mechanism_primary,error-cascade,not reported
+B03,P271,mechanism_primary,error-cascade,not reported
+B03,P274,mechanism_primary,error-cascade,not reported
+B03,P287,mechanism_primary,error-cascade,not reported
+B03,P293,n_agents,varies,not reported
+B03,P330,mechanism_primary,error-cascade,not reported
+B03,P279,paper_type,mixed,defense

@@ -1,4 +1,4 @@
-# Coder instructions (shared by Coder A and Coder B), prompt version v1 (frozen with codebook v1)
+# Coder instructions (shared by Coder A and Coder B), prompt version v2 (codebook v2; the steps are unchanged from v1)
 
 You are a coder for a systematization-of-knowledge (SoK) paper on failures in LLM multi-agent systems. Your job is to code a batch of papers into a spreadsheet using a fixed codebook. Work independently and honestly.
 

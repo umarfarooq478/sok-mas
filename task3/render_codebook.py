@@ -7,7 +7,7 @@ out = []
 w = out.append
 w(f"""# Codebook for the SoK corpus
 
-**Version:** {S.VERSION}. Prepared Nov 23, 2026 for Task 3 of the SoK plan (subtask 3.0). This is **v1, frozen Nov 24, 2026** after two pilot runs (v0 and v1, each coded by two independent LLM coders on the same 15 papers) and an adjudication of the disagreements; the pilot was later re-adjudicated and audited by separate LLM roles (Nov 30). Changes are listed in Section 10. From here on, any change must be logged there with its reason.
+**Version:** {S.VERSION}. Prepared Nov 23, 2026 for Task 3 of the SoK plan (subtask 3.0). This is **v2 (Dec 19, 2026)**, a set of rule clarifications made after batches B01 to B03 (Section 10); v1 was frozen Nov 24, 2026 after two pilot runs (v0 and v1, each coded by two independent LLM coders on the same 15 papers) and an adjudication of the disagreements; the pilot was later re-adjudicated and audited by separate LLM roles (Nov 30). Changes are listed in Section 10. From here on, any change must be logged there with its reason.
 This file is generated from `task3/schema.py`; the validator reads the same schema, so the two cannot disagree. Edit the schema, then run `python3 task3/render_codebook.py`.
 
 ## 1. What a row is
@@ -123,6 +123,20 @@ python3 task3/test_validator.py                                          # 21 te
 The validator fails on: a wrong header, a blank cell, a value outside this codebook, an unknown or duplicate paper id, a broken cross-field rule (`trigger` against `trigger_evidence_level`; `defense_family = none` against `defense_evaluated_against`; `paper_type = defense` with no defense), and a missing `<field>:` segment in `evidence_note`. It warns on an `abstract-only` row marked `high`, on `TBD`, and on `evidence_type = theory-only`.
 
 ## 10. Changes
+
+### v1 to v2 (Dec 19, after batches B01 to B03)
+
+After three batches (55 coded papers), the same rule gaps caused repeated disagreements (see `task3/codebook_issues.md`). Seven rules were clarified; no value list changed, so the validator is unchanged. v2 rules are marked "v2" in Section 6. The changes:
+
+1. `n_agents`: `varies` only if the text shows different counts or names several described systems; papers on public datasets with no printed count are `not reported`; never fill a count from outside knowledge.
+2. `trigger`: researcher-injected faults, false facts, peer pressure and hard test cases are `benign-bug` unless the threat model has an attacker or an agent instructed to harm.
+3. `trace_release`: `yes` only for released runs, logs, trajectories or recorded conversations; bug reports, test inputs, code, testbeds and promised releases are `not reported`.
+4. `mechanism_primary`: `not reported` for papers that localize or repair failures without studying a mechanism; `error-cascade` is not a default.
+5. `spread`: `cascades` or `amplifies` needs a measured or tested quantity of movement.
+6. `system_type`: `mixed` also covers one hybrid system; naming frameworks without structure is `not reported`.
+7. `paper_type`: repair or mitigation methods count as `defense`.
+
+Also added: `defense_family` is `not reported` when a defense was evaluated but its design is not stated. Not changed (still logged): a value for infrastructure or framework faults in `locus`, whether an attribution-guided repair counts as a defense, and merging the two evidence-type values for attribution papers. Batches B01 to B03 are re-checked under v2 for the affected fields (`03_coding_method.md`, Section 12).
 
 ### v1 candidate to v1 (after the v1 pilot run, Nov 24)
 

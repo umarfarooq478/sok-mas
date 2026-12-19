@@ -1,6 +1,6 @@
 # Codebook for the SoK corpus
 
-**Version:** v1 (frozen Nov 24, 2026, after the v0 and v1 pilot runs and the pilot adjudication). Prepared Nov 23, 2026 for Task 3 of the SoK plan (subtask 3.0). This is **v1, frozen Nov 24, 2026** after two pilot runs (v0 and v1, each coded by two independent LLM coders on the same 15 papers) and an adjudication of the disagreements; the pilot was later re-adjudicated and audited by separate LLM roles (Nov 30). Changes are listed in Section 10. From here on, any change must be logged there with its reason.
+**Version:** v2 (Dec 19, 2026; v1 was frozen Nov 24, 2026; v2 clarifies seven rules after batches B01 to B03). Prepared Nov 23, 2026 for Task 3 of the SoK plan (subtask 3.0). This is **v2 (Dec 19, 2026)**, a set of rule clarifications made after batches B01 to B03 (Section 10); v1 was frozen Nov 24, 2026 after two pilot runs (v0 and v1, each coded by two independent LLM coders on the same 15 papers) and an adjudication of the disagreements; the pilot was later re-adjudicated and audited by separate LLM roles (Nov 30). Changes are listed in Section 10. From here on, any change must be logged there with its reason.
 This file is generated from `task3/schema.py`; the validator reads the same schema, so the two cannot disagree. Edit the schema, then run `python3 task3/render_codebook.py`.
 
 ## 1. What a row is
@@ -81,6 +81,7 @@ How the agents in the studied system are organized.
 - Code the system the failure or attack is demonstrated on. If the paper evaluates several, use `mixed` and list them in `evaluation`.
 - A planner that calls tools but has no second LLM agent is not a multi-agent system. That paper should go back to the maybe or exclude list.
 - `mixed` only when the paper explicitly studies several organization types. If the paper does not describe the structure (for example, it evaluates generated teams of unspecified shape), use `not reported`.
+- v2: `mixed` also covers one system that is itself a hybrid (for example, an orchestrator whose workers run as a pipeline). Naming several frameworks or datasets without saying how the agents are organized is `not reported`, not `mixed`.
 
 **Example.** Illustration: three agents that each refine the previous agent's answer in order. Value: `pipeline`.
 
@@ -108,6 +109,7 @@ Format: `^(\d+(-\d+)?\+?|varies)$`.
 - A single integer (`5`), a range (`3-10`), a lower bound (`10+`), or `varies`.
 - Use `varies` whenever the main experiments use more than one agent count, whether or not scale is a studied variable (several systems, datasets or topologies). Put the counts or ranges in `evaluation`.
 - If one setting is clearly the main one, give that number, not the largest one mentioned.
+- v2: `varies` only if the text you read shows different counts or names several systems whose structure it describes. If a paper builds only on public datasets or benchmarks of many systems (for example Who&When, TRAIL, Aegis) and prints no agent count, use `not reported`. Never fill a count from outside knowledge of a dataset.
 
 **Example.** Illustration: a 10-agent network in the main table, scaled to 50 in an ablation. Value: `10`. Three case-study systems with 3, 5 and 7 agents: `varies`.
 
@@ -147,7 +149,7 @@ The one failure mechanism the paper is mainly about, named by how it works, not 
 **Rules**
 
 - Name the mechanism, not the symptom: `wrong final answer` is a symptom; `error-cascade` is a mechanism.
-- Exactly one. For a broad study or an attribution paper with no single mechanism, pick the one the paper's evidence covers most. Pick the mechanism the paper's main result is about. If two compete equally, take the one the paper names first or tests most, and put the other in `mechanism_secondary`.
+- Exactly one. For a broad study or an attribution paper with no single mechanism, pick the one the paper's evidence covers most. Pick the mechanism the paper's main result is about. v2: if the paper localizes, attributes or repairs failures without studying or naming any mechanism beyond its motivation, use `not reported`; `error-cascade` is not a default for attribution papers. If two compete equally, take the one the paper names first or tests most, and put the other in `mechanism_secondary`.
 - If none fits, use `other:<short label>`; those labels are the data Task 4 uses to extend the list.
 - Code what the paper shows or defends against, not what it mentions in related work.
 
@@ -199,6 +201,7 @@ What causes the failure the paper studies, tests or defends against.
 - A paper that injects faults to simulate errors is `benign-bug`. A paper that simulates a malicious agent is `adversarial`. A paper that does both is `both`.
 - Misaligned goals or deception that an agent shows without anyone instructing it is `benign-bug` (no adversary). If an operator tells the agent to deceive, it is `adversarial`.
 - **Decide by how the failure is induced, not by the paper's label.** Papers call faulty or weak agents "malicious" or "Byzantine" loosely. A weaker model, an injected error or a corrupted message with no instruction to harm is `benign-bug`. An agent that is instructed to deceive, sabotage or subvert is `adversarial`. If the paper implements both kinds, it is `both`. Say which implementation you relied on in `evidence_note`.
+- v2: faults, false facts, peer pressure, role-inverted outputs or hard "adversarial" test cases that the researchers inject or design to evaluate a diagnosis method, benchmark or defense are `benign-bug` unless the threat model includes an attacker or an agent instructed to harm the system. Code `adversarial` only when such an attacker or instruction is part of what the paper tests.
 
 **Example.** Illustration: a study injects wrong answers into one agent to see how errors spread, and separately a prompt-injection attack on the same agent. Value: `both`.
 
@@ -277,6 +280,7 @@ How the failure moves once it starts.
 - `cascades` means the reach grows: more agents or steps are affected (counts of affected agents over time, hops or rounds). `amplifies` means severity grows: the effect gets worse per hop or per added agent (error rate, attack success rate).
 - A paper that reports only final performance split by structure, with no measure of movement, is `not reported`. So is a paper whose design does not look at movement (an attribution method, a single-step attack): there is no separate `not studied` value.
 - In an abstract-only row, an explicit statement in the abstract that the failure propagates between agents may be coded, but set `confidence` to `medium` or `low`.
+- v2: `cascades` or `amplifies` needs a measured or tested quantity of movement (agents or steps affected, error or attack rate by depth, or a propagation ablation with reported results). A paper that only models dependencies between steps, or motivates its method by propagation, is `not reported`.
 
 **Example.** Illustration: attack success rises with the number of agents in the chain. Value: `amplifies`.
 
@@ -327,6 +331,7 @@ Separate several values with `;`. `other:<label>` is also accepted.
 - Up to two values, **main idea first**. Prefer the main idea over every component; a minor add-on component is not a second value.
 - `other:<label>` only when **no listed family fits the main idea**. Do not use it as an extra value next to a family that fits. Those labels are how Task 4 learns that the family list is incomplete.
 - A defense that is argued for but never implemented is `none` for `defense_family` unless the paper evaluates it formally (then use the family and `formal-only`).
+- v2: if a defense was evaluated but its design is not stated in the text you read, use `not reported`; never copy a value from a codebook illustration.
 
 **Example.** Illustration: a graph model that detects and cuts off a malicious agent. Values: `monitoring`.
 
@@ -374,6 +379,7 @@ Format: `^(yes: .+|no)$`.
 
 - `yes: <host or URL>; license: <name or unknown>` when the paper names a public place for failure traces, run logs or the labeled runs. A repository with code only does not count.
 - `no` only when the paper says traces or data are not released. If the paper says nothing about releasing them, use `not reported`. For Task 5, only `yes` rows are candidates, so `no` and `not reported` are treated alike there; the difference is just whether the paper said it.
+- v2: `yes` needs released runs, logs, trajectories or recorded conversations. Annotated bug reports, test inputs, code, a testbed, derived training items, or data that "will be released" are `not reported`; name the artifact in `review_note` so Task 5 can look.
 - Never guess a license. If the paper does not name one, write `license: unknown` and let Task 5 check the host.
 - **Write only a URL you saw in the text you read.** Never write a URL from memory, even for a well-known dataset. If the paper says a repository exists but you cannot see the address, write `public repository named in the paper (URL to confirm in Task 5)`.
 
@@ -409,6 +415,7 @@ The main contribution type, for triage.
 **Rules**
 
 - Pick the primary contribution. `mixed` only when no one type dominates.
+- v2: a paper that proposes or evaluates a repair, mitigation or recovery method is `defense`; a paper that diagnoses a failure and then repairs it is `attribution-method` if the diagnosis dominates, else `mixed`.
 
 **Example.** Illustration: a new attack and a defense for it with equal space. Value: `mixed`.
 
@@ -546,6 +553,20 @@ python3 task3/test_validator.py                                          # 21 te
 The validator fails on: a wrong header, a blank cell, a value outside this codebook, an unknown or duplicate paper id, a broken cross-field rule (`trigger` against `trigger_evidence_level`; `defense_family = none` against `defense_evaluated_against`; `paper_type = defense` with no defense), and a missing `<field>:` segment in `evidence_note`. It warns on an `abstract-only` row marked `high`, on `TBD`, and on `evidence_type = theory-only`.
 
 ## 10. Changes
+
+### v1 to v2 (Dec 19, after batches B01 to B03)
+
+After three batches (55 coded papers), the same rule gaps caused repeated disagreements (see `task3/codebook_issues.md`). Seven rules were clarified; no value list changed, so the validator is unchanged. v2 rules are marked "v2" in Section 6. The changes:
+
+1. `n_agents`: `varies` only if the text shows different counts or names several described systems; papers on public datasets with no printed count are `not reported`; never fill a count from outside knowledge.
+2. `trigger`: researcher-injected faults, false facts, peer pressure and hard test cases are `benign-bug` unless the threat model has an attacker or an agent instructed to harm.
+3. `trace_release`: `yes` only for released runs, logs, trajectories or recorded conversations; bug reports, test inputs, code, testbeds and promised releases are `not reported`.
+4. `mechanism_primary`: `not reported` for papers that localize or repair failures without studying a mechanism; `error-cascade` is not a default.
+5. `spread`: `cascades` or `amplifies` needs a measured or tested quantity of movement.
+6. `system_type`: `mixed` also covers one hybrid system; naming frameworks without structure is `not reported`.
+7. `paper_type`: repair or mitigation methods count as `defense`.
+
+Also added: `defense_family` is `not reported` when a defense was evaluated but its design is not stated. Not changed (still logged): a value for infrastructure or framework faults in `locus`, whether an attribution-guided repair counts as a defense, and merging the two evidence-type values for attribution papers. Batches B01 to B03 are re-checked under v2 for the affected fields (`03_coding_method.md`, Section 12).
 
 ### v1 candidate to v1 (after the v1 pilot run, Nov 24)
 
